@@ -57,7 +57,7 @@ export default function Navbar() {
     </button>
   );
 
-  const linkClass = 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition';
+  const linkClass = 'whitespace-nowrap text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition';
 
   return (
     <>
@@ -97,7 +97,7 @@ export default function Navbar() {
                   <FiSettings size={13} /> Settings
                 </Link>
                 {user.isAdmin && (
-                  <Link to="/admin" className="text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 text-sm font-medium px-3 py-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition flex items-center gap-1.5">
+                  <Link to="/admin" className="whitespace-nowrap text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 text-sm font-medium px-3 py-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition flex items-center gap-1.5">
                     <FiShield size={13} /> Admin
                   </Link>
                 )}
