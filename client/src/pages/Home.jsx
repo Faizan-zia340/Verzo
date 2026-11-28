@@ -6,7 +6,11 @@ import {
   FiImage, FiDownload, FiShare2, FiArrowRight, FiCheck, FiStar,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext.js';
-import { POSTS } from '../content/blog/index.js';
+// Count posts without bundling their content: a static import of the blog
+// index would pull all 30 .md files into the main chunk (Home is eager).
+// The glob only records the file paths — the content stays in the lazy
+// blog chunk that BlogList/BlogPost already load.
+const BLOG_POST_COUNT = Object.keys(import.meta.glob('../content/blog/*.md', { query: '?raw', import: 'default' })).length;
 import Seo from '../components/Seo.jsx';
 
 const fade = (delay = 0) => ({
@@ -30,7 +34,7 @@ const FEATURES = [
 const STATS = [
   { value: '23', label: 'Languages' },
   { value: '5', label: 'Content types' },
-  { value: String(POSTS.length), label: 'Blog posts' },
+  { value: String(BLOG_POST_COUNT), label: 'Blog posts' },
   { value: '20', label: 'Free credits' },
 ];
 
