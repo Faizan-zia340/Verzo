@@ -23,6 +23,10 @@ export default function Settings() {
     setTwoFactorEnabled(user?.twoFactorEnabled === true);
   }, [user?.twoFactorEnabled]);
 
+  // Admins always have 2FA enforced at login, even if the stored flag is
+  // off — the card must say so instead of offering to "Enable" it.
+  const twoFactorActive = twoFactorEnabled || user?.isAdmin === true;
+
   const handleToggleTwoFactor = async () => {
     setTwoFactorLoading(true);
     try {
@@ -90,19 +94,22 @@ export default function Settings() {
                 When on, signing in also needs a 6-digit code sent to your email.
                 {user?.isAdmin ? ' Required for admin accounts and cannot be turned off.' : ''}
               </p>
+              <p className={`text-xs font-semibold mt-1.5 ${twoFactorActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-slate-400'}`}>
+                Status: {twoFactorActive ? (user?.isAdmin ? 'On — required for admin accounts' : 'On') : 'Off'}
+              </p>
             </div>
             <button
               onClick={handleToggleTwoFactor}
               disabled={twoFactorLoading || user?.isAdmin === true}
               className={`text-sm font-bold px-4 py-2.5 rounded-xl transition flex-shrink-0 disabled:opacity-60 ${
-                twoFactorEnabled
+                twoFactorActive
                   ? 'bg-teak-600 hover:bg-teak-700 text-white'
                   : 'bg-gray-100 dark:bg-ink-raised hover:bg-gray-200 dark:hover:bg-ink-raised text-gray-700 dark:text-slate-200'
               }`}
             >
               {twoFactorLoading
                 ? 'Saving…'
-                : twoFactorEnabled
+                : twoFactorActive
                   ? user?.isAdmin ? 'Enabled' : 'Enabled — turn off'
                   : 'Enable'}
             </button>

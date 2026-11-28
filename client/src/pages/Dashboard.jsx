@@ -20,7 +20,7 @@ const greet = () => {
 // are separate pages now (/generate, /history, /settings).
 export default function Dashboard() {
   const { user } = useAuth();
-  const { fetchCredits, credits } = useCredits();
+  const { fetchCredits, credits, loading } = useCredits();
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
 
@@ -56,7 +56,7 @@ export default function Dashboard() {
             className="flex items-center gap-3">
             <div className="bg-white/10 dark:bg-ink-card/10 border border-white/20 text-white px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-semibold">
               <FiZap size={13} className="text-yellow-300" />
-              {credits ?? user?.credits ?? 0} credits
+              {loading && credits === null ? '…' : credits ?? user?.credits ?? 0} credits
             </div>
             <Link to="/pdf"
               className="bg-white/10 dark:bg-ink-card/10 border border-white/20 hover:bg-white/20 text-white px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-medium transition">

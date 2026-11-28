@@ -8,13 +8,13 @@ const DashboardChart = lazy(() => import('./DashboardChart.jsx'));
 
 const PLAN_COLORS = {
   free: 'text-gray-600 dark:text-slate-400 bg-gray-100 dark:bg-ink-raised',
+  basic: 'text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-ink-raised',
   pro: 'text-teak-700 dark:text-teak-400 bg-teak-100 dark:bg-ink-raised',
-  enterprise: 'text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-ink-raised',
 };
 
-export default function DashboardStats({ totalGenerated = null }) {
+export default function DashboardStats({ totalGenerated = null, historyFailed = false }) {
   const { user } = useAuth();
-  const { creditLogs } = useCredits();
+  const { creditLogs, credits, loading } = useCredits();
 
   const safeLogs = Array.isArray(creditLogs) ? creditLogs : [];
   const usageLogs = safeLogs.filter((l) => l.type === 'usage');
@@ -24,10 +24,18 @@ export default function DashboardStats({ totalGenerated = null }) {
   const totalUsed = totalGenerated ?? usageLogs.length;
   const plan = user?.subscription || 'free';
 
-  const usageData = usageLogs.slice(0, 7).map((l, i) => ({
-    label: `#${usageLogs.length - i}`,
-    used: Math.abs(l.amount),
-  })).reverse();
+  // Aggregate usage by calendar day over the last 7 days, so each bar is
+  // the credits actually used that day (not one bar per log entry).
+  const usageData = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    return { key: d.toDateString(), label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), used: 0 };
+  });
+  const byDay = new Map(usageData.map((d) => [d.key, d]));
+  usageLogs.forEach((l) => {
+    const day = byDay.get(new Date(l.createdAt).toDateString());
+    if (day) day.used += Math.abs(l.amount);
+  });
 
   const STATS = [
     {
@@ -42,7 +50,7 @@ export default function DashboardStats({ totalGenerated = null }) {
     {
       icon: FiZap,
       label: 'Credits',
-      value: user?.credits ?? '—',
+      value: loading && credits === null ? '…' : credits ?? user?.credits ?? '—',
       sub: 'Available to use',
       iconBg: 'bg-teak-100 dark:bg-ink-raised',
       iconColor: 'text-teak-600 dark:text-teak-400',
@@ -51,8 +59,8 @@ export default function DashboardStats({ totalGenerated = null }) {
     {
       icon: FiTrendingUp,
       label: 'Generated',
-      value: totalUsed,
-      sub: 'Total pieces',
+      value: historyFailed ? '—' : totalUsed,
+      sub: historyFailed ? 'History unavailable' : 'Total pieces',
       iconBg: 'bg-emerald-100 dark:bg-ink-raised',
       iconColor: 'text-emerald-600 dark:text-emerald-400',
       valueCls: 'font-black text-2xl text-gray-900 dark:text-white',
