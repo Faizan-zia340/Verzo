@@ -10,14 +10,26 @@ import {
   FiStar, FiRefreshCw, FiFileText,
 } from 'react-icons/fi';
 
-function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenerating }) {
+// Invalid dates (missing/garbage createdAt) must not blank the page:
+// formatDistanceToNow throws on an Invalid Date.
+const timeAgo = (value) => {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : formatDistanceToNow(d, { addSuffix: true });
+};
+
+function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenerating, deleting, favoriting }) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(item.output);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(item.output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      toast.success('Copied to clipboard!');
+    } catch {
+      toast.error('Could not copy. Select the text and copy it manually.');
+    }
   };
 
   const handleDownload = () => {
@@ -44,12 +56,13 @@ function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenera
           {item.language && item.language !== 'english' && (
             <span className="text-xs font-semibold bg-amber-100 dark:bg-ink-raised text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full capitalize">{item.language.replace('_', ' ')}</span>
           )}
-          <span className="text-xs text-gray-400 dark:text-slate-500">{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}</span>
+          <span className="text-xs text-gray-400 dark:text-slate-500">{timeAgo(item.createdAt)}</span>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <motion.button
             onClick={() => onFavorite(item._id, !item.favorite)}
-            className={item.favorite ? 'text-amber-400 hover:text-amber-500 transition' : 'text-gray-300 hover:text-amber-400 transition'}
+            disabled={favoriting}
+            className={`${item.favorite ? 'text-amber-400 hover:text-amber-500 transition' : 'text-gray-300 hover:text-amber-400 transition'} disabled:opacity-40`}
             whileHover={{ scale: 1.15 }}
             whileTap={{ scale: 0.9 }}
             title={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -59,7 +72,8 @@ function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenera
           </motion.button>
           <motion.button
             onClick={() => onDelete(item._id)}
-            className="text-gray-300 hover:text-red-400 transition"
+            disabled={deleting}
+            className="text-gray-300 hover:text-red-400 transition disabled:opacity-40"
             whileHover={{ scale: 1.15 }}
             whileTap={{ scale: 0.9 }}
             title="Delete content"
@@ -72,7 +86,7 @@ function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenera
 
       <p className="text-sm text-gray-700 dark:text-slate-200 font-medium mt-2 mb-3 line-clamp-2">{item.prompt}</p>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <motion.button
           onClick={() => setExpanded(!expanded)}
           className="flex items-center gap-1 text-xs text-indigo-600 dark:text-ink-link hover:text-indigo-800 dark:hover:text-ink-link font-medium transition"
@@ -84,7 +98,7 @@ function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenera
         <AnimatePresence>
           {expanded && (
             <motion.div
-              className="flex items-center gap-3"
+              className="flex flex-wrap items-center gap-3"
               initial={{ opacity: 0, x: -4 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -4 }}
@@ -145,7 +159,7 @@ function HistoryItem({ item, index, onDelete, onFavorite, onRegenerate, regenera
                   {item.seoData.keywords?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {item.seoData.keywords.map((kw, i) => (
-                        <span key={i} className="bg-teak-200 text-teak-800 dark:text-teak-400 text-xs px-2 py-0.5 rounded-full">{kw}</span>
+                        <span key={i} className="bg-teak-200 dark:bg-teak-900/60 text-teak-800 dark:text-teak-400 text-xs px-2 py-0.5 rounded-full">{kw}</span>
                       ))}
                     </div>
                   )}
@@ -167,7 +181,10 @@ export default function ContentHistory() {
   const [pages, setPages] = useState(1);
   const [favoriteOnly, setFavoriteOnly] = useState(false);
   const [regeneratingId, setRegeneratingId] = useState(null);
-  const { deductCredit } = useCredits();
+  const [exporting, setExporting] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [favoritingId, setFavoritingId] = useState(null);
+  const { deductCredit, fetchCredits, credits } = useCredits();
 
   useEffect(() => {
     setLoading(true);
@@ -202,16 +219,22 @@ export default function ContentHistory() {
   };
 
   const handleDelete = async (id) => {
+    if (deletingId) return;
+    setDeletingId(id);
     try {
       await api.delete(`/history/${id}`);
       setItems((prev) => prev.filter((i) => i._id !== id));
       toast.success('Content deleted');
     } catch (_) {
       toast.error('Could not delete this content');
+    } finally {
+      setDeletingId(null);
     }
   };
 
   const handleFavorite = async (id, favorite) => {
+    if (favoritingId) return;
+    setFavoritingId(id);
     try {
       const { data } = await api.patch(`/history/${id}/favorite`, { favorite });
       if (favoriteOnly && !favorite) {
@@ -221,15 +244,25 @@ export default function ContentHistory() {
       }
     } catch (_) {
       toast.error('Could not update favorite');
+    } finally {
+      setFavoritingId(null);
     }
   };
 
   const handleRegenerate = async (id) => {
+    if (regeneratingId) return;
+    // A regenerate costs 1 credit (reserved server-side) — never start on
+    // an empty balance, and reconcile the credit card after the deduct.
+    if (credits !== null && credits < 1) {
+      toast.error('Not enough credits. Please buy more.');
+      return;
+    }
     setRegeneratingId(id);
     try {
       const { data } = await api.post(`/history/${id}/regenerate`);
       setItems((prev) => prev.map((item) => (item._id === id ? data.content : item)));
       deductCredit(1);
+      fetchCredits();
       toast.success('Content regenerated in the same history entry');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Could not regenerate this content');
@@ -239,6 +272,8 @@ export default function ContentHistory() {
   };
 
   const handleExport = async (format) => {
+    if (exporting) return;
+    setExporting(format);
     try {
       const { data } = await api.get('/history/export', {
         params: { format, ...(favoriteOnly ? { favorite: true } : {}) },
@@ -253,6 +288,8 @@ export default function ContentHistory() {
       toast.success(`History exported as ${format.toUpperCase()}`);
     } catch (_) {
       toast.error('Could not export your content history');
+    } finally {
+      setExporting(null);
     }
   };
 
@@ -276,11 +313,11 @@ export default function ContentHistory() {
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => handleExport('csv')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-ink-raised text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-ink-raised transition">
-            <FiDownload size={12} /> CSV
+          <button onClick={() => handleExport('csv')} disabled={!!exporting} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-ink-raised text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-ink-raised transition disabled:opacity-60">
+            <FiDownload size={12} /> {exporting === 'csv' ? 'Exporting…' : 'CSV'}
           </button>
-          <button onClick={() => handleExport('pdf')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 dark:bg-ink-raised text-red-700 dark:text-red-300 hover:bg-red-100 transition">
-            <FiFileText size={12} /> PDF
+          <button onClick={() => handleExport('pdf')} disabled={!!exporting} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 dark:bg-ink-raised text-red-700 dark:text-red-300 hover:bg-red-100 transition disabled:opacity-60">
+            <FiFileText size={12} /> {exporting === 'pdf' ? 'Exporting…' : 'PDF'}
           </button>
         </div>
       </div>
@@ -306,6 +343,8 @@ export default function ContentHistory() {
               onFavorite={handleFavorite}
               onRegenerate={handleRegenerate}
               regenerating={regeneratingId === item._id}
+              deleting={deletingId === item._id}
+              favoriting={favoritingId === item._id}
             />
           ))}
           {page < pages && (
