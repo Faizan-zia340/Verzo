@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { useCredits } from '../context/CreditContext.js';
-import { FiLogOut, FiGrid, FiShield, FiFileText, FiZap, FiMoon, FiSun, FiX } from 'react-icons/fi';
+import { FiLogOut, FiGrid, FiShield, FiFileText, FiZap, FiMoon, FiSun, FiX, FiEdit3, FiClock, FiSettings } from 'react-icons/fi';
 import DrawerIcon from './DrawerIcon.jsx';
 
 export default function Navbar() {
@@ -68,8 +68,17 @@ export default function Navbar() {
                 <Link to="/dashboard" className={`${linkClass} flex items-center gap-1.5`}>
                   <FiGrid size={13} /> Dashboard
                 </Link>
+                <Link to="/generate" className={`${linkClass} flex items-center gap-1.5`}>
+                  <FiEdit3 size={13} /> Generate
+                </Link>
+                <Link to="/history" className={`${linkClass} flex items-center gap-1.5`}>
+                  <FiClock size={13} /> History
+                </Link>
                 <Link to="/pdf" className={`${linkClass} flex items-center gap-1.5`}>
                   <FiFileText size={13} /> PDF Analyzer
+                </Link>
+                <Link to="/settings" className={`${linkClass} flex items-center gap-1.5`}>
+                  <FiSettings size={13} /> Settings
                 </Link>
                 {user.isAdmin && (
                   <Link to="/admin" className="text-violet-600 hover:text-violet-800 text-sm font-medium px-3 py-2 rounded-lg hover:bg-violet-50 transition flex items-center gap-1.5">
@@ -145,8 +154,17 @@ export default function Navbar() {
               <Link to="/dashboard" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 <FiGrid size={14} /> Dashboard
               </Link>
+              <Link to="/generate" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <FiEdit3 size={14} /> Generate
+              </Link>
+              <Link to="/history" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <FiClock size={14} /> History
+              </Link>
               <Link to="/pdf" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 <FiFileText size={14} /> PDF Analyzer
+              </Link>
+              <Link to="/settings" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <FiSettings size={14} /> Settings
               </Link>
               {user.isAdmin && (
                 <Link to="/admin" className="flex items-center gap-2 text-violet-600 hover:text-violet-800 text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition">

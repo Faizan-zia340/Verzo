@@ -4,7 +4,7 @@ const columns = [
   {
     heading: 'Product',
     links: [
-      { to: '/dashboard', label: 'Generator' },
+      { to: '/generate', label: 'Generator' },
       { to: '/pdf', label: 'PDF Analyzer' },
       { to: '/pricing', label: 'Pricing' },
     ],
