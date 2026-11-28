@@ -5,8 +5,16 @@ import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './styles/index.css';
 
-const savedTheme = localStorage.getItem('penlix-theme');
-const prefersDark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+// Theme read is guarded: a storage throw (private mode) must not blank
+// the page before React mounts (the index.html inline script has the
+// same guard).
+let prefersDark = false;
+try {
+  const savedTheme = localStorage.getItem('penlix-theme');
+  prefersDark = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+} catch {
+  prefersDark = false;
+}
 document.documentElement.classList.toggle('dark', prefersDark);
 
 ReactDOM.createRoot(document.getElementById('root')).render(

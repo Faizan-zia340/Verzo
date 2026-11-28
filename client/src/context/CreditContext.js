@@ -15,6 +15,8 @@ export function CreditProvider({ children }) {
       setCredits(data.credits ?? null);
       setCreditLogs(Array.isArray(data.logs) ? data.logs : []);
     } catch (_) {
+      // A failed refresh must not leave a stale balance on screen.
+      setCredits(null);
       setCreditLogs([]);
     } finally {
       setLoading(false);

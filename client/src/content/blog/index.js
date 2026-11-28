@@ -36,7 +36,9 @@ import lahoriRomanUrduSocialPosts from './lahori-roman-urdu-social-posts.md?raw'
 // Minimal frontmatter parser — only the flat `key: value` lines we author.
 // Posts are repo-authored, so no need for a full YAML dependency.
 export function parsePost(raw) {
-  const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  // CRLF line endings (Windows-edited .md) break the /^---\n/ anchor.
+  const normalized = String(raw).replace(/\r\n/g, '\n');
+  const match = normalized.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) throw new Error('Blog post is missing frontmatter (--- block)');
   const meta = {};
   for (const line of match[1].split('\n')) {
@@ -52,7 +54,17 @@ export function parsePost(raw) {
 
 const SOURCES = [romanUrduBlogWriter, freeAiEmailGenerator, urduContentGenerator, aiContentSeo, aiContentUrdu, aiBlogWriterRomanUrdu, writeBlogFromPhoto, bolKarContentLikhein, urduProfessionalEmail, formalBritishEnglishEmails, arabicBlogWriting, gulfArabicSocialCaptions, blogEnEspanolLatinoamericano, anunciosEnEspanolDeEspana, emailsProfessionnelsEnFrancais, blogAufDeutschSchreiben, postsParaRedesSociaisEmPortugues, scrivereUnBlogInItaliano, professioneleEmailsSchrijven, kakPisatBlogNaRusskom, hindiMeinSocialMediaContent, xieZhongwenGuanggaoWenan, bijinesuMeiruNoKakikata, koreanSocialMediaContent, bengaliBlogWriting, turkishProfessionalEmails, indonesianBlogWriting, persianSocialMediaContent, swahiliAdCopy, lahoriRomanUrduSocialPosts];
 
-export const POSTS = SOURCES.map(parsePost).sort(
+// One malformed .md must not kill the whole blog module (and the app with
+// it): skip the bad post with a warning and keep the rest.
+export const POSTS = SOURCES.flatMap((raw, i) => {
+  try {
+    return [parsePost(raw)];
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn(`Skipping malformed blog post #${i}:`, err.message);
+    return [];
+  }
+}).sort(
   (a, b) => new Date(b.date) - new Date(a.date)
 );
 

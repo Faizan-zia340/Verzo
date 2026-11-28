@@ -44,7 +44,7 @@ export default function VerifyEmail() {
 
         {status === 'done' && (
           <>
-            <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-200 flex items-center justify-center mx-auto mb-6">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mx-auto mb-6">
               <FiCheck size={24} className="text-emerald-500" />
             </div>
             <h1 className="text-2xl font-black text-gray-950 dark:text-white tracking-tight">Email verified</h1>
@@ -60,7 +60,7 @@ export default function VerifyEmail() {
 
         {status === 'failed' && (
           <>
-            <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-200 flex items-center justify-center mx-auto mb-6">
+            <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-200 dark:border-red-800 flex items-center justify-center mx-auto mb-6">
               <FiAlertCircle size={24} className="text-red-500" />
             </div>
             <h1 className="text-2xl font-black text-gray-950 dark:text-white tracking-tight">Link did not work</h1>

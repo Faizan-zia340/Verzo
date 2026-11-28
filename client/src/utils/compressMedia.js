@@ -71,6 +71,7 @@ export const compressImage = async (
 // to mp3 64k on the server side instead.
 export const compressAudio = async (file, { bitRate = AUDIO_BIT_RATE } = {}) => {
   const fallback = fallbackResult(file);
+  let audioCtx;
   try {
     if (
       typeof window === 'undefined' ||
@@ -80,7 +81,7 @@ export const compressAudio = async (file, { bitRate = AUDIO_BIT_RATE } = {}) => 
       return fallback;
     }
     const arrayBuffer = await file.arrayBuffer();
-    const audioCtx = new AudioContext();
+    audioCtx = new AudioContext();
     let audioBuffer;
     try {
       audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
@@ -128,6 +129,9 @@ export const compressAudio = async (file, { bitRate = AUDIO_BIT_RATE } = {}) => 
       compressed: true,
     };
   } catch {
+    // Any failure after the context was created (recorder start, playback,
+    // encode) must still close it, or it leaks for the life of the page.
+    try { await audioCtx?.close(); } catch {}
     return fallback;
   }
 };
