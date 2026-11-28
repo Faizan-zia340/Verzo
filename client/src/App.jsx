@@ -19,8 +19,6 @@ const ForgotPassword = lazy(lazyWithRetry(() => import('./pages/ForgotPassword.j
 const ResetPassword = lazy(lazyWithRetry(() => import('./pages/ResetPassword.jsx'), 'ResetPassword'));
 const VerifyEmail = lazy(lazyWithRetry(() => import('./pages/VerifyEmail.jsx'), 'VerifyEmail'));
 const Dashboard = lazy(lazyWithRetry(() => import('./pages/Dashboard.jsx'), 'Dashboard'));
-const Generate = lazy(lazyWithRetry(() => import('./pages/Generate.jsx'), 'Generate'));
-const History = lazy(lazyWithRetry(() => import('./pages/History.jsx'), 'History'));
 const Settings = lazy(lazyWithRetry(() => import('./pages/Settings.jsx'), 'Settings'));
 const Pricing = lazy(lazyWithRetry(() => import('./pages/Pricing.jsx'), 'Pricing'));
 const PaymentSuccess = lazy(lazyWithRetry(() => import('./pages/PaymentSuccess.jsx'), 'PaymentSuccess'));
@@ -97,8 +95,10 @@ function AnimatedRoutes() {
           <Route path="/blog/:slug" element={<PageWrapper><BlogPost /></PageWrapper>} />
           <Route path="/payment-success" element={<PageWrapper><PaymentSuccess /></PageWrapper>} />
           <Route path="/dashboard" element={<PrivateRoute><PageWrapper><Dashboard /></PageWrapper></PrivateRoute>} />
-          <Route path="/generate" element={<PrivateRoute><PageWrapper><Generate /></PageWrapper></PrivateRoute>} />
-          <Route path="/history" element={<PrivateRoute><PageWrapper><History /></PageWrapper></PrivateRoute>} />
+          {/* /generate and /history are dashboard tabs now — old URLs
+              redirect to the matching tab instead of 404ing. */}
+          <Route path="/generate" element={<PrivateRoute><Navigate to="/dashboard?tab=generate" replace /></PrivateRoute>} />
+          <Route path="/history" element={<PrivateRoute><Navigate to="/dashboard?tab=history" replace /></PrivateRoute>} />
           <Route path="/settings" element={<PrivateRoute><PageWrapper><Settings /></PageWrapper></PrivateRoute>} />
           <Route path="/pdf" element={<PrivateRoute><PageWrapper><PDFAnalyzer /></PageWrapper></PrivateRoute>} />
           <Route path="/admin" element={<AdminRoute><PageWrapper><Admin /></PageWrapper></AdminRoute>} />

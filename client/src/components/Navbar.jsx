@@ -84,10 +84,10 @@ export default function Navbar() {
                 <Link to="/dashboard" className={`${linkClass} flex items-center gap-1.5`}>
                   <FiGrid size={13} /> Dashboard
                 </Link>
-                <Link to="/generate" className={`${linkClass} flex items-center gap-1.5`}>
+                <Link to="/dashboard?tab=generate" className={`${linkClass} flex items-center gap-1.5`}>
                   <FiEdit3 size={13} /> Generate
                 </Link>
-                <Link to="/history" className={`${linkClass} flex items-center gap-1.5`}>
+                <Link to="/dashboard?tab=history" className={`${linkClass} flex items-center gap-1.5`}>
                   <FiClock size={13} /> History
                 </Link>
                 <Link to="/pdf" className={`${linkClass} flex items-center gap-1.5`}>
@@ -170,10 +170,10 @@ export default function Navbar() {
               <Link to="/dashboard" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 <FiGrid size={14} /> Dashboard
               </Link>
-              <Link to="/generate" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+              <Link to="/dashboard?tab=generate" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 <FiEdit3 size={14} /> Generate
               </Link>
-              <Link to="/history" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+              <Link to="/dashboard?tab=history" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 <FiClock size={14} /> History
               </Link>
               <Link to="/pdf" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">

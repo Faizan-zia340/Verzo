@@ -18,7 +18,7 @@ const timeAgo = (value) => {
 };
 
 // Account overview: profile, credits, usage and recent generations in one
-// place. History itself lives on the /history page — this only previews the
+// place. History is a tab on the dashboard — this only previews the
 // last 3 items and links across, so there is no second history list.
 // Editing the profile lives on /settings.
 export default function AccountOverview() {
@@ -120,7 +120,7 @@ export default function AccountOverview() {
               </span>
             )}
           </h2>
-          <Link to="/history" className="text-xs font-semibold text-indigo-600 dark:text-ink-link hover:underline flex items-center gap-1">
+          <Link to="/dashboard?tab=history" className="text-xs font-semibold text-indigo-600 dark:text-ink-link hover:underline flex items-center gap-1">
             View all history <FiArrowRight size={12} />
           </Link>
         </div>
@@ -135,7 +135,7 @@ export default function AccountOverview() {
         ) : recent.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-sm text-gray-400 dark:text-slate-500">No content generated yet.</p>
-            <Link to="/generate" className="mt-3 bg-teak-600 hover:bg-teak-700 text-white text-sm font-bold px-4 py-2 rounded-xl transition inline-flex items-center gap-2">
+            <Link to="/dashboard?tab=generate" className="mt-3 bg-teak-600 hover:bg-teak-700 text-white text-sm font-bold px-4 py-2 rounded-xl transition inline-flex items-center gap-2">
               <FiEdit3 size={14} /> Generate your first piece
             </Link>
           </div>
@@ -144,7 +144,7 @@ export default function AccountOverview() {
             {recent.map((item) => (
               <Link
                 key={item._id}
-                to="/history"
+                to="/dashboard?tab=history"
                 className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-ink-raised transition"
               >
                 <span className="text-xs font-semibold bg-teak-100 dark:bg-ink-raised text-teak-700 dark:text-teak-400 px-2 py-0.5 rounded-full uppercase flex-shrink-0">{item.type}</span>
@@ -161,7 +161,7 @@ export default function AccountOverview() {
 
       {/* Quick actions */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link to="/generate" className="bg-teak-600 hover:bg-teak-700 text-white rounded-2xl p-4 text-left transition shadow-sm">
+        <Link to="/dashboard?tab=generate" className="bg-teak-600 hover:bg-teak-700 text-white rounded-2xl p-4 text-left transition shadow-sm">
           <FiEdit3 size={18} className="mb-2" />
           <p className="text-sm font-bold">New generation</p>
           <p className="text-xs text-teak-100 mt-0.5">Write something new — 1 credit</p>
