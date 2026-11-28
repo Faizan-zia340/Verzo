@@ -244,6 +244,8 @@ function GrantCreditsForm({ onGranted }) {
     e.preventDefault();
     const num = parseInt(credits);
     if (!email || isNaN(num) || num === 0) { toast.error('Enter a valid email and credit amount.'); return; }
+    // Temporary cap until payments rework the grant flow: max 20 per grant.
+    if (Math.abs(num) > 20) { toast.error('Max 20 credits per grant'); return; }
     setLoading(true);
     try {
       const { data } = await api.post('/admin/grant-credits', { email, credits: num });
@@ -274,7 +276,7 @@ function GrantCreditsForm({ onGranted }) {
         />
         <input
           type="number" value={credits} onChange={(e) => setCredits(e.target.value)}
-          placeholder="Amount (e.g. 100)" required
+          placeholder="Amount (max 20)" required
           className="w-44 border border-teak-200 bg-white dark:bg-ink-card rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teak-500 placeholder-gray-400 dark:placeholder-slate-500 shadow-sm"
         />
         <button type="submit" disabled={loading}
@@ -282,6 +284,7 @@ function GrantCreditsForm({ onGranted }) {
           {loading ? <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <><FiZap size={13} /> Grant</>}
         </button>
       </form>
+      <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">Max 20 credits per grant — temporary limit until payments rework the grant flow.</p>
     </div>
   );
 }
