@@ -10,16 +10,24 @@ import { useCredits } from '../context/CreditContext.js';
 import api from '../services/api.js';
 import DashboardStats from './Dashboard.jsx';
 
+// formatDistanceToNow throws on an invalid date — never let one bad
+// createdAt kill the whole overview.
+const timeAgo = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : formatDistanceToNow(date, { addSuffix: true });
+};
+
 // Account overview: profile, credits, usage and recent generations in one
 // place. History itself lives on the /history page — this only previews the
 // last 3 items and links across, so there is no second history list.
 // Editing the profile lives on /settings.
 export default function AccountOverview() {
   const { user } = useAuth();
-  const { credits } = useCredits();
+  const { credits, loading } = useCredits();
   const [recent, setRecent] = useState(null); // null = still loading
   const [total, setTotal] = useState(null);
   const [favorites, setFavorites] = useState(null);
+  const [historyError, setHistoryError] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -33,17 +41,17 @@ export default function AccountOverview() {
         setTotal(typeof h.total === 'number' ? h.total : null);
         setFavorites(typeof f.total === 'number' ? f.total : null);
       })
-      .catch(() => { if (alive) setRecent([]); });
+      .catch(() => { if (alive) { setRecent([]); setHistoryError(true); } });
     return () => { alive = false; };
   }, []);
 
-  const balance = credits ?? user?.credits ?? 0;
+  const balance = loading && credits === null ? '…' : credits ?? user?.credits ?? 0;
   const verified = user?.isEmailVerified !== false;
   const plan = user?.subscription || 'free';
 
   return (
     <div className="space-y-6">
-      <DashboardStats totalGenerated={total} />
+      <DashboardStats totalGenerated={total} historyFailed={historyError} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Profile */}
@@ -120,6 +128,10 @@ export default function AccountOverview() {
           <div className="space-y-3 animate-pulse">
             {[1, 2, 3].map((i) => <div key={i} className="h-12 rounded-xl bg-gray-100 dark:bg-ink-raised" />)}
           </div>
+        ) : historyError ? (
+          <div className="text-center py-8">
+            <p className="text-sm text-red-500">Couldn&apos;t load your recent generations. Please refresh the page.</p>
+          </div>
         ) : recent.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-sm text-gray-400 dark:text-slate-500">No content generated yet.</p>
@@ -139,7 +151,7 @@ export default function AccountOverview() {
                 <span className="text-sm text-gray-700 dark:text-slate-200 font-medium truncate flex-1">{item.prompt}</span>
                 {item.favorite && <FiStar size={13} className="text-amber-400 flex-shrink-0" fill="currentColor" />}
                 <span className="text-xs text-gray-400 dark:text-slate-500 flex-shrink-0 hidden sm:inline">
-                  {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+                  {timeAgo(item.createdAt)}
                 </span>
               </Link>
             ))}
