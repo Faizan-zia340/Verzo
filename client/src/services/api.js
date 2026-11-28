@@ -16,7 +16,10 @@ const PUBLIC_PATHS = [
   '/register',
   '/forgot-password',
   '/reset-password',
+  '/verify-email',
   '/pricing',
+  '/privacy',
+  '/blog',
   '/payment-success',
 ];
 

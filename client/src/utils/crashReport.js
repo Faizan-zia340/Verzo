@@ -12,18 +12,27 @@ export function sanitizePath(rawPath) {
   return path;
 }
 
+// A tokenised URL in an error message (or stack) would leak the token to
+// the feedback store: strip full URLs, token query params and bearer tokens.
+const stripSensitive = (text) =>
+  String(text || '')
+    .replace(/https?:\/\/[^\s'"<>]+/g, '[redacted-url]')
+    .replace(/\b(token|access_token|auth|password)=[^\s&'"]+/gi, '$1=[redacted]')
+    .replace(/\bBearer\s+[^\s'"]+/gi, 'Bearer [redacted]');
+
 export function buildCrashMessage({ path, errorName, errorMessage, componentStack }) {
-  const header = `Crash on ${sanitizePath(path)}: ${errorName || 'Error'}: ${errorMessage || 'Unknown error'}`;
-  const stack = (componentStack || '').trim();
+  const header = `Crash on ${sanitizePath(path)}: ${errorName || 'Error'}: ${stripSensitive(errorMessage) || 'Unknown error'}`;
+  const stack = stripSensitive(componentStack).trim();
   return (stack ? `${header}\n${stack}` : header).slice(0, MAX_CRASH_MESSAGE);
 }
 
 let sent = false;
 
 // Fire-and-forget: one report per page load, never blocks the fallback UI.
+// The once-per-load cap is set only after a send succeeds, so a failed
+// attempt does not swallow the next crash's report.
 export function reportCrash(error, info) {
   if (sent) return;
-  sent = true;
   try {
     const body = JSON.stringify({
       page: 'ErrorBoundary',
@@ -38,7 +47,10 @@ export function reportCrash(error, info) {
     const url = '/api/feedback';
     if (navigator.sendBeacon) {
       const ok = navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
-      if (ok) return;
+      if (ok) {
+        sent = true;
+        return;
+      }
     }
     fetch(url, {
       method: 'POST',
@@ -46,6 +58,8 @@ export function reportCrash(error, info) {
       credentials: 'same-origin',
       keepalive: true,
       body,
+    }).then((res) => {
+      if (res.ok) sent = true;
     }).catch(() => {});
   } catch {
     // Reporting must never throw into the boundary itself.

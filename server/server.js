@@ -128,6 +128,12 @@ const healthCheck = (req, res) => {
 app.get('/health', healthCheck);
 app.get('/api/health', healthCheck);
 
+// Unknown /api/* paths are API calls, not SPA routes: answer JSON 404
+// instead of letting the production catch-all serve index.html with 200.
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Not found' });
+});
+
 // Serve built React frontend in production
 if (isProd) {
   const clientDist = path.join(__dirname, '..', 'client', 'dist');

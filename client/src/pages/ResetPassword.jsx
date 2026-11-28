@@ -45,7 +45,7 @@ export default function ResetPassword() {
         <p className="text-gray-500 dark:text-slate-400 text-sm mb-8">Choose a new password for your account. It must be at least 6 characters.</p>
 
         {error && (
-          <div className="bg-red-50 dark:bg-ink-raised border border-red-100 text-red-700 dark:text-red-300 text-sm px-4 py-3.5 rounded-xl mb-5 flex items-start gap-3">
+          <div className="bg-red-50 dark:bg-ink-raised border border-red-100 dark:border-red-900 text-red-700 dark:text-red-300 text-sm px-4 py-3.5 rounded-xl mb-5 flex items-start gap-3">
             <FiAlertCircle size={15} className="flex-shrink-0 mt-0.5 text-red-500" />
             <p className="text-xs">{error}</p>
           </div>
@@ -83,9 +83,11 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-teak-600 hover:bg-teak-700 text-white py-3.5 rounded-xl font-bold transition disabled:opacity-60 text-sm shadow-md shadow-teak-900/20 mt-2"
+            className="w-full bg-teak-600 hover:bg-teak-700 text-white py-3.5 rounded-xl font-bold transition disabled:opacity-60 text-sm shadow-md shadow-teak-900/20 mt-2 flex items-center justify-center gap-2"
           >
-            {loading ? 'Resetting...' : 'Reset password'}
+            {loading ? (
+              <><span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> Resetting...</>
+            ) : 'Reset password'}
           </button>
         </form>
 

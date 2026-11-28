@@ -181,8 +181,8 @@ const TEMPLATES = [
     bg: 'bg-emerald-50 dark:bg-ink-raised',
     form: {
       type: 'blog', tone: 'professional', length: 'medium', language: 'english_us', format: 'headings',
-      prompt: 'Write a compelling blog post about why 2026 is the best year to invest in real estate. Include 3 bullet points on market trends, mention rising demand in suburban areas, and end with a strong call to action encouraging first-time investors to act now.',
-      topic: 'Real estate investing in 2026', audience: 'First-time investors',
+      prompt: 'Write a compelling blog post about why now is a good time to invest in real estate. Include 3 bullet points on market trends, mention rising demand in suburban areas, and end with a strong call to action encouraging first-time investors to act now.',
+      topic: 'Real estate investing', audience: 'First-time investors',
     },
   },
   {
@@ -206,9 +206,10 @@ const TEMPLATES = [
       prompt: 'Write a cold outreach email to a potential B2B SaaS client. Include a personalized opener, state the value proposition in 2 sentences, and close with a soft CTA to schedule a 15-minute discovery call. Keep it under 150 words.',
       purpose: 'cold-outreach',
       // Required details for cold-outreach (company, senderName, audience,
-      // applyLink-or-contact) — without these Generate blocks the template.
-      company: 'Acme Corp', senderName: 'Faizan Zia',
-      audience: 'B2B SaaS decision-makers', contact: 'hello@acme.com',
+      // applyLink-or-contact) — left blank on purpose: no fictional identity
+      // ships in the template, so Generate blocks until real values are entered.
+      company: '', senderName: '',
+      audience: 'B2B SaaS decision-makers', contact: '',
     },
   },
   {
@@ -219,8 +220,11 @@ const TEMPLATES = [
     form: {
       type: 'cover_letter', tone: 'professional', length: 'medium', language: 'english_us', format: 'paragraphs',
       prompt: 'Write a cover letter for a frontend developer role. Highlight React and TypeScript experience and a passion for accessible, fast user interfaces.',
-      company: 'Acme Corp', role: 'Frontend Developer', location: 'Toronto, ON',
-      senderName: 'Faizan Zia', skills: 'React, TypeScript, accessibility, performance',
+      // Company and sender name are left blank on purpose — no fictional
+      // identity ships in the template; Generate blocks until real values
+      // are entered. Role/location are the template's example job details.
+      company: '', role: 'Frontend Developer', location: 'Toronto, ON',
+      senderName: '', skills: 'React, TypeScript, accessibility, performance',
     },
   },
 ];
@@ -231,7 +235,7 @@ const TEMPLATES = [
 // an apply link OR a contact is enough (one of the two must be filled).
 const REQUIRED_FIELDS = {
   blog: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Why 2026 is the best year to invest in real estate' },
+    { name: 'topic', label: 'Topic', placeholder: 'e.g. Why now is a good time to invest in real estate' },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. First-time investors' },
   ],
   social: [
@@ -791,6 +795,7 @@ export default function Generator() {
       setRealityCheck(data.realityCheck || null);
       setQualityReport(null); // tuned text has not been quality-checked
       deductCredit(1);
+      fetchCredits(); // reconcile the Dashboard credit card with the server
       // Save the tuned version to History: update the existing entry so
       // History shows the tuned text, not the original un-tuned version.
       // contentId is deliberately kept — clearing it orphaned the entry.
@@ -815,11 +820,15 @@ export default function Generator() {
     }
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(stripMarkers(output));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    toast.success('Copied to clipboard!');
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(stripMarkers(output));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      toast.success('Copied to clipboard!');
+    } catch {
+      toast.error('Could not copy. Select the text and copy it manually.');
+    }
   };
 
   const handleDownloadTxt = () => {
@@ -892,10 +901,14 @@ export default function Generator() {
 
   // LinkedIn's dialog takes a link, not text — open it with the site link
   // and copy the output so the user can paste it into the post.
-  const handleShareLinkedIn = () => {
-    navigator.clipboard.writeText(stripMarkers(output));
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?mini=true&url=${encodeURIComponent(SITE_URL)}`, '_blank');
-    toast('Text copied — paste it into your LinkedIn post');
+  const handleShareLinkedIn = async () => {
+    try {
+      await navigator.clipboard.writeText(stripMarkers(output));
+      window.open(`https://www.linkedin.com/sharing/share-offsite/?mini=true&url=${encodeURIComponent(SITE_URL)}`, '_blank');
+      toast('Text copied — paste it into your LinkedIn post');
+    } catch {
+      toast.error('Could not copy the text. Copy it from the output above first.');
+    }
   };
 
   const handleShareGmail = () => {
@@ -911,8 +924,12 @@ export default function Generator() {
     if (navigator.share) {
       try { await navigator.share({ text }); } catch {}
     } else {
-      await navigator.clipboard.writeText(text);
-      toast.success('Copied to clipboard — share it anywhere!');
+      try {
+        await navigator.clipboard.writeText(text);
+        toast.success('Copied to clipboard — share it anywhere!');
+      } catch {
+        toast.error('Could not copy. Select the text and copy it manually.');
+      }
     }
   };
 
@@ -971,9 +988,9 @@ export default function Generator() {
   const isRateLimit = error.toLowerCase().includes('rate limit') || error.toLowerCase().includes('penlix is busy');
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-6 gap-5 items-start">
       {/* Quick Templates */}
-      <div className="lg:col-span-5">
+      <div className="lg:col-span-6">
         <p className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wide mb-3">Quick Templates</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {TEMPLATES.map(({ Icon, label, color, bg, form: tplForm }) => (
@@ -997,9 +1014,10 @@ export default function Generator() {
       </div>
 
       {/* Generator Form — sticky studio panel on desktop */}
-      <div className="lg:col-span-2 bg-white dark:bg-ink-card rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+      <div className="lg:col-span-3 bg-white dark:bg-ink-card rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 p-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-5">Generate Content</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit}>
+          <fieldset disabled={loading} className="space-y-4 border-0 p-0 m-0 min-w-0">
           {/* Row 1: Type, Tone, Length, Format — 2 columns: the form panel is
               narrow, 4 across truncated the values ("Profi", "Med", "Para"). */}
           <div className="grid grid-cols-2 gap-3">
@@ -1021,7 +1039,7 @@ export default function Generator() {
           {/* Purpose + Reading level */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Purpose <span className="text-gray-400 dark:text-slate-500 font-normal">(optional — sets the structure and required details)</span></label>
+              <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Purpose <span className="text-gray-400 dark:text-slate-500 font-normal">(optional)</span></label>
               <select name="purpose" value={form.purpose || ''} onChange={handleChange} className={selectClass}>
                 <option value="">General {form.type}</option>
                 {(PURPOSES[form.type] || []).map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
@@ -1037,7 +1055,7 @@ export default function Generator() {
 
           {/* Writing sample — voice matching (optional, max 1500 chars) */}
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Writing sample <span className="text-gray-400 dark:text-slate-500 font-normal">(optional — the AI matches its voice, never copies its content)</span></label>
+            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Writing sample <span className="text-gray-400 dark:text-slate-500 font-normal">(optional)</span></label>
             <textarea
               name="writingSample" value={form.writingSample || ''} onChange={handleChange} rows={2} maxLength={1500}
               placeholder="Paste a paragraph you wrote, in your own voice..."
@@ -1094,8 +1112,8 @@ export default function Generator() {
                 placeholder="Describe what you want to generate, or pick a quick template above... (or tap Speak and say it — with a photo attached, you can leave this blank)"
                 className="w-full px-3 py-2.5 text-sm text-gray-800 dark:text-slate-100 bg-transparent border-0 focus:outline-none focus:ring-0 resize-none placeholder-gray-400 dark:placeholder-slate-500"
               />
-              <div className="flex items-center justify-between px-2 pb-2">
-                <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center justify-between gap-1 px-2 pb-2">
+                <div className="flex flex-wrap items-center gap-1">
                   <label title="JPG, PNG or WebP, max 5 MB" className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg font-medium cursor-pointer text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-ink-raised transition">
                     <FiImage size={14} /> {imagePreview && !pdfFile ? 'Change image' : 'Add image'}
                     <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageSelect} className="hidden" />
@@ -1116,7 +1134,7 @@ export default function Generator() {
                       : 'bg-teak-50 dark:bg-ink-raised text-teak-700 dark:text-teak-400 hover:bg-teak-100 dark:hover:bg-ink-raised'
                   } disabled:opacity-40`}
                 >
-                  <FiMic size={12} /> {listening ? 'Listening… tap to stop' : 'Speak'}
+                  <FiMic size={12} /> {listening ? 'Listening…' : 'Speak'}
                 </button>
               </div>
               {pdfLoading && (
@@ -1156,8 +1174,8 @@ export default function Generator() {
             <label className="flex items-center gap-2 text-sm text-gray-800 dark:text-slate-100 cursor-pointer">
               <input type="checkbox" checked={useRag} onChange={(e) => setUseRag(e.target.checked)} disabled={loading} className="accent-teak-600 h-4 w-4" />
               <FiDatabase size={14} className="text-teak-600 dark:text-teak-400" />
-              <span className="font-medium">Use saved knowledge (RAG)</span>
-              <span className="text-xs text-gray-400 dark:text-slate-500 font-normal">— 1 credit, answers from your saved context documents</span>
+              <span className="font-medium">Use saved knowledge</span>
+              <span className="text-xs text-gray-400 dark:text-slate-500 font-normal">— 1 credit</span>
             </label>
             {useRag && (
               <div className="mt-2.5">
@@ -1174,11 +1192,11 @@ export default function Generator() {
           {/* Required details for the selected type + purpose */}
           <div>
             <p className="text-xs font-medium text-gray-600 dark:text-slate-400 mb-2">
-              Required details <span className="text-gray-400 dark:text-slate-500 font-normal">(for {form.purpose || form.type} — no placeholders are used, so these must be real)</span>
+              Required details <span className="text-gray-400 dark:text-slate-500 font-normal">(for {form.purpose || form.type} — enter real values)</span>
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {fieldsForForm(form).map((field) => (
-                <div key={field.name}>
+                <div key={field.name} className={(field.name === 'topic' || field.name === 'audience') ? 'md:col-span-2' : undefined}>
                   <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
                     {field.label} <span className="text-red-500">*</span>
                   </label>
@@ -1201,7 +1219,7 @@ export default function Generator() {
           {/* Error */}
           {error && (
             <div className={`flex items-start gap-2.5 px-4 py-3 rounded-xl text-sm ${
-              isRateLimit ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-red-50 dark:bg-ink-raised border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300'
+              isRateLimit ? 'bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300' : 'bg-red-50 dark:bg-ink-raised border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300'
             }`}>
               {isRateLimit
                 ? <FiRefreshCw size={15} className="mt-0.5 flex-shrink-0 text-amber-500" />
@@ -1215,7 +1233,7 @@ export default function Generator() {
           )}
 
           <motion.button
-            type="submit" disabled={loading}
+            type="submit" disabled={loading || !!tuning}
             whileTap={{ scale: 0.98 }}
             className="w-full bg-teak-600 text-white py-3 rounded-xl font-semibold hover:bg-teak-700 transition disabled:opacity-60 flex items-center justify-center gap-2 text-sm shadow-sm"
           >
@@ -1224,6 +1242,7 @@ export default function Generator() {
               : <><FiZap size={15} /> Generate (1 credit)</>
             }
           </motion.button>
+          </fieldset>
         </form>
       </div>
 
@@ -1305,7 +1324,7 @@ export default function Generator() {
               </div>
 
               {/* Quality check result */}
-              {!loading && qualityReport && (
+              {!loading && qualityReport && (qualityReport.passed || (qualityReport.issues || []).length > 0) && (
                 qualityReport.passed ? (
                   <div className="mt-3 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm bg-emerald-50 dark:bg-ink-raised border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300">
                     <FiCheck size={15} className="flex-shrink-0" />
@@ -1318,7 +1337,7 @@ export default function Generator() {
                       <FiAlertCircle size={15} /> Quality warnings{qualityReport.retried ? ' (still present after retry)' : ''}
                     </p>
                     <ul className="list-disc list-inside text-xs mt-1.5 space-y-0.5 break-words">
-                      {qualityReport.issues.map((issue, i) => <li key={i}>{issue}</li>)}
+                      {(qualityReport.issues || []).map((issue, i) => <li key={i}>{issue}</li>)}
                     </ul>
                   </div>
                 )
@@ -1331,7 +1350,7 @@ export default function Generator() {
                     <button onClick={handleShareTwitter} className="flex items-center gap-1.5 text-xs bg-sky-50 dark:bg-ink-raised hover:bg-sky-100 dark:hover:bg-ink-raised text-sky-600 dark:text-sky-400 px-3 py-1.5 rounded-lg transition font-medium">
                       <FaXTwitter size={11} /> X / Twitter
                     </button>
-                    <button onClick={handleShareLinkedIn} className="flex items-center gap-1.5 text-xs bg-[#0077b5]/10 hover:bg-[#0077b5]/20 text-[#0077b5] px-3 py-1.5 rounded-lg transition font-medium">
+                    <button onClick={handleShareLinkedIn} className="flex items-center gap-1.5 text-xs bg-[#0077b5]/10 hover:bg-[#0077b5]/20 text-[#0077b5] dark:text-sky-400 px-3 py-1.5 rounded-lg transition font-medium">
                       <FaLinkedinIn size={11} /> LinkedIn
                     </button>
                     <button onClick={handleShareGmail} className="flex items-center gap-1.5 text-xs bg-red-50 dark:bg-ink-raised hover:bg-red-100 dark:hover:bg-ink-raised text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg transition font-medium">
@@ -1442,7 +1461,7 @@ export default function Generator() {
               <div className="space-y-3">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">Meta Title</p>
-                  <div className="bg-teak-50 dark:bg-ink-raised border border-teak-100 rounded-lg px-3 py-2">
+                  <div className="bg-teak-50 dark:bg-ink-raised border border-teak-100 dark:border-slate-800 rounded-lg px-3 py-2">
                     <p className="text-sm text-gray-800 dark:text-slate-100 font-medium">{seoData.title || '—'}</p>
                   </div>
                 </div>
@@ -1465,7 +1484,7 @@ export default function Generator() {
           </div>
 
           {/* Reality Check Score Card */}
-          {realityCheck && (
+          {realityCheck && (realityCheck.pillars || []).length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1489,7 +1508,7 @@ export default function Generator() {
                 )}
               </div>
               <div className="space-y-3">
-                {realityCheck.pillars.map((pillar) => {
+                {(realityCheck.pillars || []).map((pillar) => {
                   const pct = Math.round((pillar.score / 10) * 100);
                   const color = pillar.score >= 8 ? 'bg-emerald-500' : pillar.score >= 6 ? 'bg-amber-400' : 'bg-red-400';
                   const textColor = pillar.score >= 8 ? 'text-emerald-700 dark:text-emerald-300' : pillar.score >= 6 ? 'text-amber-700 dark:text-amber-300' : 'text-red-600 dark:text-red-400';

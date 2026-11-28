@@ -84,11 +84,15 @@ export default function PDFAnalyzer() {
   const summaries = result ? parseSection(result.analysis, ['CHAPTER SUMMAR', 'SUMMAR', 'OVERVIEW', 'SECTION']) : '';
   const questions = result ? parseSection(result.analysis, ['TEST YOURSELF', 'TEST BANK', 'QUESTION', 'QUIZ']) : '';
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(result?.analysis || '');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    toast.success('Copied to clipboard!');
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(result?.analysis || '');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      toast.success('Copied to clipboard!');
+    } catch {
+      toast.error('Could not copy. Select the text and copy it manually.');
+    }
   };
 
   const handleExportPDF = () => {
@@ -118,7 +122,7 @@ export default function PDFAnalyzer() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teak-50 via-white to-slate-50">
+    <div className="bg-gradient-to-br from-teak-50 via-white to-slate-50 dark:from-ink-page dark:via-ink-page dark:to-ink-card">
       <Seo title="Penlix PDF Analyzer — Study Notes & Tests" description="Upload a PDF and get structured study notes, chapter summaries and a 10-question test bank instantly." path="/pdf" noindex />
       <div className="max-w-3xl mx-auto px-4 py-12">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -130,7 +134,7 @@ export default function PDFAnalyzer() {
           {/* Upload area */}
           <div
             className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition cursor-pointer ${
-              file ? 'border-teak-400 bg-teak-50' : 'border-gray-200 dark:border-slate-800 bg-white dark:bg-ink-card hover:border-teak-300 hover:bg-teak-50/30 dark:hover:bg-ink-raised/30'
+              file ? 'border-teak-400 bg-teak-50 dark:border-teak-600 dark:bg-ink-raised' : 'border-gray-200 dark:border-slate-800 bg-white dark:bg-ink-card hover:border-teak-300 hover:bg-teak-50/30 dark:hover:bg-ink-raised/30'
             }`}
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
@@ -164,6 +168,8 @@ export default function PDFAnalyzer() {
               </>
             )}
           </div>
+
+          <p className="mt-3 text-center text-xs text-gray-400 dark:text-slate-500">Analysis costs 1 credit</p>
 
           {file && !result && (
             <motion.button
@@ -210,11 +216,11 @@ export default function PDFAnalyzer() {
                       <button
                         key={key}
                         onClick={() => setTab(key)}
-                        className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition ${
+                        className={`flex-1 flex min-w-0 items-center justify-center gap-1 px-1 py-3 text-xs sm:text-sm font-medium transition ${
                           tab === key ? 'bg-teak-600 text-white' : 'text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-ink-raised'
                         }`}
                       >
-                        <Icon size={14} /> {label}
+                        <Icon size={14} className="shrink-0" /> <span className="truncate">{label}</span>
                       </button>
                     ))}
                   </div>

@@ -14,6 +14,12 @@ import {
 import DrawerIcon from '../components/DrawerIcon.jsx';
 import Seo from '../components/Seo.jsx';
 
+// formatDistanceToNow throws on an invalid date — guard once, use everywhere.
+const timeAgo = (value) => {
+  const d = new Date(value);
+  return value && !Number.isNaN(d.getTime()) ? formatDistanceToNow(d, { addSuffix: true }) : '—';
+};
+
 // ── Credit Edit Modal ──────────────────────────────────────────────
 function EditModal({ user, onClose, onSave }) {
   const [adjustment, setAdjustment] = useState('');
@@ -34,7 +40,7 @@ function EditModal({ user, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] px-4">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         className="bg-white dark:bg-ink-card rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
@@ -78,7 +84,7 @@ function EditModal({ user, onClose, onSave }) {
 // and are fragile UX. Follows the EditModal pattern above.
 function DeleteUserModal({ user, deleting, error, onClose, onConfirm }) {
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] px-4">
       <motion.div initial={{ opacity: 0, scale: 0.95, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }}
         className="bg-white dark:bg-ink-card rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-5">
@@ -125,7 +131,7 @@ function StatCard({ label, value, icon, loading, gradient, iconBg }) {
 }
 
 // ── Overview + Activity Feed ───────────────────────────────────────
-function Overview({ stats, loadingStats }) {
+function Overview({ stats, loadingStats, statsError }) {
   const [activity, setActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(true);
 
@@ -137,11 +143,11 @@ function Overview({ stats, loadingStats }) {
   }, []);
 
   const TYPE_COLORS = {
-    blog: 'bg-teak-500/20 text-teak-300 border border-teak-500/30',
-    social: 'bg-violet-500/20 text-violet-300 border border-violet-500/30',
-    email: 'bg-blue-500/20 text-blue-300 border border-blue-500/30',
-    ad: 'bg-rose-500/20 text-rose-300 border border-rose-500/30',
-    product: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+    blog: 'bg-teak-500/20 text-teak-700 dark:text-teak-300 border border-teak-500/30',
+    social: 'bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-500/30',
+    email: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30',
+    ad: 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30',
+    product: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
   };
 
   const STAT_CARDS = [
@@ -158,18 +164,23 @@ function Overview({ stats, loadingStats }) {
         <p className="text-sm text-gray-500 dark:text-slate-400">Platform stats at a glance</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {STAT_CARDS.map((c) => (
-          <StatCard key={c.label} {...c} loading={loadingStats} />
-        ))}
-      </div>
+      {statsError ? (
+        <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-ink-raised border border-red-100 dark:border-red-900 rounded-xl px-4 py-3">
+          Couldn&apos;t load platform stats — try reloading the page.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {STAT_CARDS.map((c) => (
+            <StatCard key={c.label} {...c} loading={loadingStats} />
+          ))}
+        </div>
+      )}
 
       {/* Activity Feed */}
       <div className="bg-white dark:bg-ink-card border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <h3 className="font-bold text-gray-900 dark:text-white text-sm">Live Activity Feed</h3>
+            <h3 className="font-bold text-gray-900 dark:text-white text-sm">Recent Activity</h3>
           </div>
           <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium">Last 20</span>
         </div>
@@ -187,7 +198,7 @@ function Overview({ stats, loadingStats }) {
           </div>
         ) : !activity.length ? (
           <div className="py-16 text-center">
-            <FiActivity size={24} className="text-gray-200 mx-auto mb-2" />
+            <FiActivity size={24} className="text-gray-300 dark:text-slate-600 mx-auto mb-2" />
             <p className="text-sm text-gray-400 dark:text-slate-500">No activity yet.</p>
           </div>
         ) : (
@@ -205,7 +216,7 @@ function Overview({ stats, loadingStats }) {
                     <span>·</span>
                     <span>{item.user?.email || ''}</span>
                     <span>·</span>
-                    <span>{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}</span>
+                    <span>{timeAgo(item.createdAt)}</span>
                     {item.language && item.language !== 'english_us' && (
                       <><FiGlobe size={9} /> <span>{item.language.replace(/_/g, ' ')}</span></>
                     )}
@@ -221,7 +232,10 @@ function Overview({ stats, loadingStats }) {
 }
 
 // ── Grant Credits by Email ─────────────────────────────────────────
-function GrantCreditsForm() {
+// Placeholder flow — Faizy: rework once payments are set up ("admin free
+// wale ko kya credit dega, payment lagne ke baad change karega"), so no
+// confirmation/limit UI here; only the dark-mode visual fix (S3) applies.
+function GrantCreditsForm({ onGranted }) {
   const [email, setEmail] = useState('');
   const [credits, setCredits] = useState('');
   const [loading, setLoading] = useState(false);
@@ -230,10 +244,13 @@ function GrantCreditsForm() {
     e.preventDefault();
     const num = parseInt(credits);
     if (!email || isNaN(num) || num === 0) { toast.error('Enter a valid email and credit amount.'); return; }
+    // Temporary cap until payments rework the grant flow: max 20 per grant.
+    if (Math.abs(num) > 20) { toast.error('Max 20 credits per grant'); return; }
     setLoading(true);
     try {
       const { data } = await api.post('/admin/grant-credits', { email, credits: num });
       toast.success(`Granted ${num} credits to ${data.user.email} (new balance: ${data.user.credits})`);
+      onGranted?.(data.user);
       setEmail(''); setCredits('');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to grant credits');
@@ -241,7 +258,7 @@ function GrantCreditsForm() {
   };
 
   return (
-    <div className="bg-gradient-to-br from-teak-50 to-teak-100 border border-teak-100 rounded-2xl p-6">
+    <div className="bg-gradient-to-br from-teak-50 to-teak-100 dark:from-ink-card dark:to-ink-raised border border-teak-100 dark:border-slate-800 rounded-2xl p-6">
       <div className="flex items-center gap-3 mb-5">
         <div className="w-9 h-9 bg-teak-600 rounded-xl flex items-center justify-center shadow-sm">
           <FiMail size={15} className="text-white" />
@@ -259,7 +276,7 @@ function GrantCreditsForm() {
         />
         <input
           type="number" value={credits} onChange={(e) => setCredits(e.target.value)}
-          placeholder="Amount (e.g. 100)" required
+          placeholder="Amount (max 20)" required
           className="w-44 border border-teak-200 bg-white dark:bg-ink-card rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teak-500 placeholder-gray-400 dark:placeholder-slate-500 shadow-sm"
         />
         <button type="submit" disabled={loading}
@@ -267,6 +284,7 @@ function GrantCreditsForm() {
           {loading ? <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <><FiZap size={13} /> Grant</>}
         </button>
       </form>
+      <p className="text-xs text-gray-500 dark:text-slate-400 mt-3">Max 20 credits per grant — temporary limit until payments rework the grant flow.</p>
     </div>
   );
 }
@@ -323,13 +341,13 @@ function UserManagement() {
         <p className="text-sm text-gray-500 dark:text-slate-400">{users.length} registered users</p>
       </div>
 
-      <GrantCreditsForm />
+      <GrantCreditsForm onGranted={handleSave} />
 
       <div className="relative">
         <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={15} />
         <input
           type="text" placeholder="Search by name or email..." value={search} onChange={(e) => setSearch(e.target.value)}
-          className="w-full border border-gray-200 dark:border-slate-800 bg-white dark:bg-ink-card text-gray-800 dark:text-slate-100 text-sm rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-teak-500 shadow-sm placeholder-gray-400 dark:placeholder-slate-500"
+          className={`w-full border border-gray-200 dark:border-slate-800 bg-white dark:bg-ink-card text-gray-800 dark:text-slate-100 text-sm rounded-xl pl-11 py-3 focus:outline-none focus:ring-2 focus:ring-teak-500 shadow-sm placeholder-gray-400 dark:placeholder-slate-500 ${search ? 'pr-20' : 'pr-4'}`}
         />
         {search && (
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-slate-500 font-medium">
@@ -380,7 +398,7 @@ function UserManagement() {
                       }
                     </td>
                     <td className="px-5 py-4 text-xs text-gray-500 dark:text-slate-400">
-                      {formatDistanceToNow(new Date(u.createdAt), { addSuffix: true })}
+                      {timeAgo(u.createdAt)}
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
@@ -408,7 +426,7 @@ function UserManagement() {
             </table>
             {!filtered.length && (
               <div className="text-center py-16">
-                <FiUsers size={28} className="text-gray-200 mx-auto mb-2" />
+                <FiUsers size={28} className="text-gray-300 dark:text-slate-600 mx-auto mb-2" />
                 <p className="text-sm text-gray-400 dark:text-slate-500">{search ? 'No users match your search.' : 'No users found.'}</p>
               </div>
             )}
@@ -435,6 +453,8 @@ function SystemSettings() {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ title: '', keywords: '', information: '' });
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     api.get('/admin/contexts')
@@ -458,11 +478,15 @@ function SystemSettings() {
   };
 
   const handleDelete = async (id) => {
+    if (confirmDeleteId !== id) { setConfirmDeleteId(id); return; }
+    setConfirmDeleteId(null);
+    setDeletingId(id);
     try {
       await api.delete(`/admin/contexts/${id}`);
       setContexts((prev) => prev.filter((c) => c._id !== id));
       toast('Context removed.', { icon: '🗑️' });
     } catch { toast.error('Delete failed.'); }
+    finally { setDeletingId(null); }
   };
 
   const inputClass = 'w-full border border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-ink-page text-gray-900 dark:text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teak-500 focus:bg-white dark:focus:bg-ink-raised transition placeholder-gray-400 dark:placeholder-slate-500';
@@ -528,7 +552,7 @@ function SystemSettings() {
           </div>
         ) : !contexts.length ? (
           <div className="text-center py-16">
-            <FiDatabase size={28} className="text-gray-200 mx-auto mb-2" />
+            <FiDatabase size={28} className="text-gray-300 dark:text-slate-600 mx-auto mb-2" />
             <p className="text-sm text-gray-400 dark:text-slate-500">No context documents yet.</p>
           </div>
         ) : (
@@ -545,9 +569,16 @@ function SystemSettings() {
                     </div>
                     <p className="text-xs text-gray-500 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">{ctx.information}</p>
                   </div>
-                  <button onClick={() => handleDelete(ctx._id)}
-                    className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-red-50 text-gray-400 dark:text-slate-500 hover:text-red-500 transition flex-shrink-0 border border-transparent hover:border-red-100">
-                    <FiTrash2 size={13} />
+                  <button onClick={() => handleDelete(ctx._id)} disabled={deletingId === ctx._id}
+                    title={confirmDeleteId === ctx._id ? 'Click again to confirm delete' : 'Delete context'}
+                    className={`h-8 flex items-center justify-center rounded-xl transition flex-shrink-0 border border-transparent ${
+                      confirmDeleteId === ctx._id
+                        ? 'px-3 bg-red-600 text-white text-xs font-bold hover:bg-red-700 disabled:opacity-60'
+                        : 'w-8 hover:bg-red-50 text-gray-400 dark:text-slate-500 hover:text-red-500 hover:border-red-100'
+                    }`}>
+                    {deletingId === ctx._id
+                      ? <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                      : confirmDeleteId === ctx._id ? 'Confirm?' : <FiTrash2 size={13} />}
                   </button>
                 </div>
               </div>
@@ -560,14 +591,13 @@ function SystemSettings() {
 }
 
 // ── Translation Suggestions (user-submitted glossary terms) ───────
-// Approving does NOT edit glossary.json (a repo file) — the response
-// carries the exact JSON snippet, shown below for the admin to copy in.
+// Approving persists the term server-side (persistApprovedTerm) —
+// nothing needs copying. Rejecting stores an optional reason.
 function TranslationSuggestions() {
   const [status, setStatus] = useState('pending');
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actingId, setActingId] = useState(null);
-  const [snippet, setSnippet] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -578,13 +608,18 @@ function TranslationSuggestions() {
   }, [status]);
 
   const decide = async (id, action) => {
+    let reason;
+    if (action === 'reject') {
+      reason = prompt('Reason for rejecting (optional):');
+      if (reason === null) return; // cancelled — leave the suggestion pending
+    }
     setActingId(id);
     try {
-      const { data } = await api.post(`/glossary/suggestions/${id}/${action}`);
-      setSuggestions((prev) => prev.map((s) => (s._id === id ? { ...s, status: data.status } : s)));
-      if (action === 'approve' && data.glossary) {
-        setSnippet(data.glossary);
-        toast.success('Approved — copy the snippet into glossary.json.');
+      await api.post(`/glossary/suggestions/${id}/${action}`, action === 'reject' ? { reason } : undefined);
+      // A decided row no longer belongs under Pending.
+      setSuggestions((prev) => prev.filter((s) => s._id !== id));
+      if (action === 'approve') {
+        toast.success('Approved — already saved to the glossary');
       } else {
         toast('Suggestion rejected.', { icon: '🗑️' });
       }
@@ -593,13 +628,6 @@ function TranslationSuggestions() {
     } finally {
       setActingId(null);
     }
-  };
-
-  const copySnippet = async () => {
-    try {
-      await navigator.clipboard.writeText(snippet.snippet);
-      toast.success('Snippet copied');
-    } catch { toast.error('Copy failed — select the text manually'); }
   };
 
   const statusBadge = (s) => ({
@@ -626,27 +654,13 @@ function TranslationSuggestions() {
         ))}
       </div>
 
-      {snippet && (
-        <div className="bg-white dark:bg-ink-card border border-emerald-200 dark:border-emerald-900 rounded-2xl shadow-sm p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-gray-900 dark:text-white text-sm">Copy into glossary.json (under terms)</h3>
-            <button onClick={copySnippet}
-              className="text-xs bg-teak-600 hover:bg-teak-700 text-white px-3 py-1.5 rounded-lg font-semibold transition">
-              Copy snippet
-            </button>
-          </div>
-          <pre className="bg-gray-900 text-gray-100 text-xs rounded-xl p-4 overflow-x-auto">{snippet.snippet}</pre>
-          <p className="text-xs text-gray-500 dark:text-slate-400 mt-2">{snippet.hint}</p>
-        </div>
-      )}
-
       <div className="bg-white dark:bg-ink-card border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FiGlobe size={14} className="text-teak-600 dark:text-teak-400" />
             <h3 className="font-bold text-gray-900 dark:text-white text-sm capitalize">{status} suggestions</h3>
           </div>
-          <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium">{suggestions.length} total</span>
+          <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium">showing {suggestions.length} (latest 100)</span>
         </div>
         {loading ? (
           <div className="py-16 flex flex-col items-center gap-3">
@@ -655,29 +669,29 @@ function TranslationSuggestions() {
           </div>
         ) : !suggestions.length ? (
           <div className="text-center py-16">
-            <FiGlobe size={28} className="text-gray-200 mx-auto mb-2" />
+            <FiGlobe size={28} className="text-gray-300 dark:text-slate-600 mx-auto mb-2" />
             <p className="text-sm text-gray-400 dark:text-slate-500">No {status} suggestions.</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-50 dark:divide-slate-800">
             {suggestions.map((s) => (
               <div key={s._id} className="px-6 py-4 hover:bg-gray-50/80 dark:hover:bg-ink-raised/80 transition">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-3 min-[420px]:flex-row items-start justify-between">
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-gray-900 dark:text-white text-sm">
+                    <p className="font-bold text-gray-900 dark:text-white text-sm break-words">
                       {s.word} <span className="text-gray-400 dark:text-slate-500 font-medium">→</span>{' '}
                       <span className="text-teak-700 dark:text-teak-400">{s.suggestedTranslation}</span>{' '}
                       <span className="text-xs font-medium text-gray-500 dark:text-slate-400">({s.language})</span>
                     </p>
-                    {s.note && <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-relaxed">{s.note}</p>}
+                    {s.note && <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 leading-relaxed break-words">{s.note}</p>}
                     <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">
                       by {s.suggestedBy?.name || s.suggestedBy?.email || 'unknown'} ·{' '}
-                      {s.createdAt ? formatDistanceToNow(new Date(s.createdAt), { addSuffix: true }) : ''}
+                      {timeAgo(s.createdAt)}
                       {s.status !== 'pending' && ` · ${s.status}`}
                       {s.rejectReason && ` · reason: ${s.rejectReason}`}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
                     <span className={`text-xs px-2.5 py-1 rounded-full font-medium border capitalize ${statusBadge(s.status)}`}>
                       {s.status}
                     </span>
@@ -709,6 +723,7 @@ function TranslationSuggestions() {
 function FeedbackList() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fixingId, setFixingId] = useState(null);
 
   useEffect(() => {
     api.get('/feedback')
@@ -718,12 +733,15 @@ function FeedbackList() {
   }, []);
 
   const markFixed = async (id) => {
+    setFixingId(id);
     try {
       const { data } = await api.patch(`/feedback/${id}/resolve`);
       setItems((list) => list.map((f) => (f._id === id ? { ...f, status: data.status, resolvedAt: data.resolvedAt } : f)));
       toast.success(data.emailSent ? 'Marked as fixed — a thank-you email was sent' : 'Marked as fixed');
     } catch {
       toast.error('Could not mark as fixed.');
+    } finally {
+      setFixingId(null);
     }
   };
 
@@ -746,7 +764,7 @@ function FeedbackList() {
             <FiMessageSquare size={14} className="text-teak-600 dark:text-teak-400" />
             <h3 className="font-bold text-gray-900 dark:text-white text-sm">All feedback</h3>
           </div>
-          <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium">{items.length} total</span>
+          <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium">showing {items.length} (latest 100)</span>
         </div>
         {loading ? (
           <div className="py-16 flex flex-col items-center gap-3">
@@ -755,7 +773,7 @@ function FeedbackList() {
           </div>
         ) : !items.length ? (
           <div className="text-center py-16">
-            <FiMessageSquare size={28} className="text-gray-200 mx-auto mb-2" />
+            <FiMessageSquare size={28} className="text-gray-300 dark:text-slate-600 mx-auto mb-2" />
             <p className="text-sm text-gray-400 dark:text-slate-500">No feedback yet.</p>
           </div>
         ) : (
@@ -768,7 +786,7 @@ function FeedbackList() {
                   </span>
                   <span className="font-mono text-xs text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-ink-raised px-1.5 py-0.5 rounded">{item.page}</span>
                   <span className="text-xs text-gray-400 dark:text-slate-500 ml-auto">
-                    {item.createdAt ? formatDistanceToNow(new Date(item.createdAt), { addSuffix: true }) : ''}
+                    {timeAgo(item.createdAt)}
                   </span>
                 </div>
                 <p className="text-sm text-gray-800 dark:text-slate-100 whitespace-pre-wrap">{item.message}</p>
@@ -781,7 +799,11 @@ function FeedbackList() {
                     {item.status === 'resolved' ? 'Fixed' : 'Open'}
                   </span>
                   {item.status !== 'resolved' && (
-                    <button onClick={() => markFixed(item._id)} className="text-xs font-bold text-teak-700 dark:text-teak-400 hover:underline">Mark as fixed</button>
+                    <button onClick={() => markFixed(item._id)} disabled={fixingId === item._id}
+                      className="text-xs font-bold text-teak-700 dark:text-teak-400 hover:underline disabled:opacity-50 disabled:no-underline inline-flex items-center gap-1">
+                      {fixingId === item._id && <span className="animate-spin h-3 w-3 border-2 border-teak-500 border-t-transparent rounded-full" />}
+                      {fixingId === item._id ? 'Marking…' : 'Mark as fixed'}
+                    </button>
                   )}
                 </div>
               </li>
@@ -810,10 +832,14 @@ export default function Admin() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [stats, setStats] = useState(null);
   const [loadingStats, setLoadingStats] = useState(true);
+  const [statsError, setStatsError] = useState(false);
 
   useEffect(() => {
     if (!user?.isAdmin) return;
-    api.get('/admin/stats').then(({ data }) => setStats(data)).finally(() => setLoadingStats(false));
+    api.get('/admin/stats')
+      .then(({ data }) => setStats(data))
+      .catch(() => setStatsError(true))
+      .finally(() => setLoadingStats(false));
   }, [user]);
 
   if (!user?.isAdmin) return <Navigate to="/dashboard" replace />;
@@ -845,7 +871,7 @@ export default function Admin() {
           </button>
         </div>
 
-        <p className="text-xs font-bold text-gray-600 dark:text-slate-400 uppercase tracking-widest px-3 mb-2">Navigation</p>
+        <p className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-widest px-3 mb-2">Navigation</p>
         <nav className="space-y-0.5 flex-1">
           {NAV.map(({ key, label, icon: Icon }) => (
             <button key={key} onClick={() => { setSection(key); setSidebarOpen(false); }}
@@ -861,7 +887,7 @@ export default function Admin() {
 
         <div className="mt-auto pt-4 border-t border-white/10">
           <div className="px-3 mb-3">
-            <p className="text-xs text-gray-600 dark:text-slate-400 mb-0.5">Signed in as</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400 mb-0.5">Signed in as</p>
             <p className="text-xs font-semibold text-gray-300 truncate">{user?.email}</p>
           </div>
           <Link to="/dashboard"
@@ -899,7 +925,7 @@ export default function Admin() {
         </div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-7 pb-24">
-          {section === 'overview' && <Overview stats={stats} loadingStats={loadingStats} />}
+          {section === 'overview' && <Overview stats={stats} loadingStats={loadingStats} statsError={statsError} />}
           {section === 'users' && <UserManagement />}
           {section === 'suggestions' && <TranslationSuggestions />}
           {section === 'feedback' && <FeedbackList />}

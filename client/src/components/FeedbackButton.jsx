@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiMessageSquare, FiX, FiCheck, FiSend } from 'react-icons/fi';
@@ -25,6 +25,15 @@ export default function FeedbackButton() {
 
   const openForm = () => { setSent(false); setError(''); setOpen(true); };
 
+  // Escape closes the modal; backdrop click closes it too (the panel
+  // stops propagation so clicks inside it don't close it).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   if (AUTH_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return null;
 
   const submit = async (e) => {
@@ -49,9 +58,10 @@ export default function FeedbackButton() {
 
       <AnimatePresence>
         {open && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-4 py-4" onClick={() => setOpen(false)}>
             <motion.div initial={{ opacity: 0, scale: 0.95, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 8 }}
-              className="bg-white dark:bg-ink-card rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 w-full max-w-md p-6">
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white dark:bg-ink-card rounded-2xl shadow-xl border border-gray-100 dark:border-slate-800 w-full max-w-md max-h-[90dvh] overflow-y-auto p-6">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-base font-bold text-gray-900 dark:text-white">Send feedback</h3>
                 <button onClick={() => setOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-gray-100 dark:hover:bg-ink-raised text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-400 transition">

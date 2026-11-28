@@ -36,7 +36,7 @@ export default function PaymentSuccess() {
           setState('processing');
         } else {
           setState('failed');
-          setError('This payment did not complete. No credits were charged to your account.');
+          setError('This payment did not complete. No payment was taken.');
         }
       })
       .catch((err) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { useCredits } from '../context/CreditContext.js';
@@ -12,6 +12,7 @@ export default function Navbar() {
   const location = useLocation();
   const [darkMode, setDarkMode] = useState(() => document.documentElement.classList.contains('dark'));
   const [menuOpen, setMenuOpen] = useState(false);
+  const drawerRef = useRef(null);
 
   const handleLogout = () => { logout(); navigate('/'); };
 
@@ -21,6 +22,21 @@ export default function Navbar() {
   }, [darkMode]);
 
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+
+  // Escape closes the mobile drawer.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  // The closed drawer stays mounted (slide animation), so make it
+  // inert + hidden when closed — otherwise its links stay focusable.
+  // (React 18 has no `inert` prop, so set the property directly.)
+  useEffect(() => {
+    if (drawerRef.current) drawerRef.current.inert = !menuOpen;
+  }, [menuOpen]);
 
   /* While the drawer is open, lock the page behind it so scrolling
      stays inside the drawer (the drawer has its own hidden scroller)
@@ -81,7 +97,7 @@ export default function Navbar() {
                   <FiSettings size={13} /> Settings
                 </Link>
                 {user.isAdmin && (
-                  <Link to="/admin" className="text-violet-600 hover:text-violet-800 text-sm font-medium px-3 py-2 rounded-lg hover:bg-violet-50 transition flex items-center gap-1.5">
+                  <Link to="/admin" className="text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 text-sm font-medium px-3 py-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition flex items-center gap-1.5">
                     <FiShield size={13} /> Admin
                   </Link>
                 )}
@@ -92,7 +108,7 @@ export default function Navbar() {
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="text-gray-400 hover:text-red-500 hover:bg-red-50 flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg transition font-medium"
+                  className="text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950 flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg transition font-medium"
                 >
                   <FiLogOut size={13} /> Logout
                 </button>
@@ -130,7 +146,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="fixed inset-0 bg-black/50 z-[60] md:hidden" onClick={() => setMenuOpen(false)} aria-hidden="true" />
       )}
-      <div className={`fixed inset-y-0 right-0 z-[70] md:hidden w-64 max-w-[70vw] bg-white dark:bg-gray-950 shadow-xl flex flex-col transition-transform duration-300 ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div ref={drawerRef} aria-hidden={!menuOpen} className={`fixed inset-y-0 right-0 z-[70] md:hidden w-64 max-w-[70vw] bg-white dark:bg-gray-950 shadow-xl flex flex-col transition-transform duration-300 ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100 dark:border-gray-800">
           <div className="flex items-center gap-2">
             <img src="/brand/penlix-mark.svg" alt="Penlix" className="h-7 w-auto dark:hidden" />
@@ -167,7 +183,7 @@ export default function Navbar() {
                 <FiSettings size={14} /> Settings
               </Link>
               {user.isAdmin && (
-                <Link to="/admin" className="flex items-center gap-2 text-violet-600 hover:text-violet-800 text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition">
+                <Link to="/admin" className="flex items-center gap-2 text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition">
                   <FiShield size={14} /> Admin
                 </Link>
               )}
