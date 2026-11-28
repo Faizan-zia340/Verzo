@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import toast from 'react-hot-toast';
 import { FiAlertCircle, FiRefreshCw, FiCheck, FiArrowLeft, FiShield } from 'react-icons/fi';
@@ -35,7 +35,7 @@ const CheckList = ({ items, Icon, badge, text, className = '' }) => (
 );
 
 export default function Login() {
-  const { login, verifyTwoFactor, setUser } = useAuth();
+  const { user, login, verifyTwoFactor, setUser } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -45,6 +45,10 @@ export default function Login() {
   const [step, setStep] = useState('password');
   const [code, setCode] = useState('');
   const [twoFactorEmail, setTwoFactorEmail] = useState('');
+  const [resending, setResending] = useState(false);
+
+  // Already signed in — no reason to sit on the sign-in form.
+  if (user) return <Navigate to="/dashboard" replace />;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -59,7 +63,7 @@ export default function Login() {
         setStep('code');
         return;
       }
-      localStorage.setItem('user', JSON.stringify(data.user));
+      // setUser persists to localStorage itself (AuthContext.persistUser).
       setUser(data.user);
       toast.success('Welcome back!');
       navigate(data.user?.isAdmin ? '/admin' : '/dashboard');
@@ -90,6 +94,23 @@ export default function Login() {
 
   // Digits only, max 6 — the code the server emailed is 6 digits.
   const handleCodeChange = (e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+
+  // No dedicated resend endpoint: re-running the password login sends a
+  // fresh code (the server emails a new one on every login attempt).
+  const handleResendCode = async () => {
+    setResending(true); setError('');
+    try {
+      await login(form.email, form.password);
+      setCode('');
+      toast.success('A new sign-in code was sent to your email.');
+    } catch (err) {
+      const message = err.response?.data?.message || 'Could not resend the code. Please try again.';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setResending(false);
+    }
+  };
 
   const isDbError = DB_ERROR_KEYWORDS.some((k) => error.toLowerCase().includes(k));
 
@@ -188,6 +209,11 @@ export default function Login() {
                     Verifying...
                   </span>
                 ) : 'Verify code'}
+              </button>
+
+              <button type="button" onClick={handleResendCode} disabled={resending}
+                className="w-full text-center text-sm text-indigo-600 dark:text-ink-link hover:text-indigo-800 dark:hover:text-ink-link font-semibold transition disabled:opacity-60">
+                {resending ? 'Sending a new code...' : "Didn't get the code? Resend it"}
               </button>
 
               <button type="button" onClick={() => { setStep('password'); setError(''); }}

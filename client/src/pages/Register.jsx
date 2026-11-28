@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import toast from 'react-hot-toast';
 import { FiAlertCircle, FiCheck, FiArrowLeft, FiZap } from 'react-icons/fi';
@@ -14,11 +14,14 @@ const PERKS = [
 ];
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, user } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Already signed in — no reason to sit on the sign-up form.
+  if (user) return <Navigate to="/dashboard" replace />;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -73,8 +76,11 @@ export default function Register() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          {[['23', 'Languages'], ['5', 'Content types'], ['10s', 'Avg. time']].map(([val, label]) => (
+        {/* "10s Avg. time" was an unverified claim, so it is gone.
+            "5 Content types" is real: Blog, Social, Email, Ad, Product
+            (server/config/contentTypes.js, mirrored in Generator.jsx). */}
+        <div className="grid grid-cols-2 gap-3">
+          {[['23', 'Languages'], ['5', 'Content types']].map(([val, label]) => (
             <div key={label} className="bg-white/5 dark:bg-ink-card/5 border border-white/10 rounded-xl p-4 text-center">
               <p className="text-2xl font-black text-white">{val}</p>
               <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">{label}</p>
@@ -98,7 +104,7 @@ export default function Register() {
           <p className="text-gray-500 dark:text-slate-400 text-sm mb-8">Get 20 free credits after verifying your email — no card needed</p>
 
           {error && (
-            <div className="flex items-start gap-3 bg-red-50 dark:bg-ink-raised border border-red-100 text-red-700 dark:text-red-300 text-sm px-4 py-3.5 rounded-xl mb-5">
+            <div className="flex items-start gap-3 bg-red-50 dark:bg-ink-raised border border-red-100 dark:border-red-900 text-red-700 dark:text-red-300 text-sm px-4 py-3.5 rounded-xl mb-5">
               <FiAlertCircle size={15} className="flex-shrink-0 mt-0.5 text-red-500" />
               <p className="text-xs">{error}</p>
             </div>
@@ -107,17 +113,17 @@ export default function Register() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-slate-200 mb-1.5 uppercase tracking-wide">Full name</label>
-              <input type="text" name="name" value={form.name} onChange={handleChange} required
+              <input type="text" name="name" value={form.name} onChange={handleChange} required autoComplete="name"
                 placeholder="Your name" className={inputClass} />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-slate-200 mb-1.5 uppercase tracking-wide">Email</label>
-              <input type="email" name="email" value={form.email} onChange={handleChange} required
+              <input type="email" name="email" value={form.email} onChange={handleChange} required autoComplete="email"
                 placeholder="you@example.com" className={inputClass} />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-slate-200 mb-1.5 uppercase tracking-wide">Password</label>
-              <input type="password" name="password" value={form.password} onChange={handleChange} required minLength={6}
+              <input type="password" name="password" value={form.password} onChange={handleChange} required minLength={6} autoComplete="new-password"
                 placeholder="Min. 6 characters" className={inputClass} />
             </div>
 
@@ -132,7 +138,8 @@ export default function Register() {
           </form>
 
           <p className="text-xs text-gray-400 dark:text-slate-500 text-center mt-4 leading-relaxed">
-            By creating an account you agree to our terms of service.
+            By creating an account you agree to our{' '}
+            <Link to="/privacy" className="text-indigo-600 dark:text-ink-link hover:underline font-medium">privacy policy</Link>.
           </p>
 
           <div className="mt-6 pt-6 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-sm">

@@ -6,6 +6,7 @@ import {
   FiImage, FiDownload, FiShare2, FiArrowRight, FiCheck, FiStar,
 } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext.js';
+import { POSTS } from '../content/blog/index.js';
 import Seo from '../components/Seo.jsx';
 
 const fade = (delay = 0) => ({
@@ -15,7 +16,7 @@ const fade = (delay = 0) => ({
 });
 
 const FEATURES = [
-  { icon: FiZap, title: 'Streaming AI Generation', desc: 'Watch your content appear word-by-word in real time — with Reality Check scoring on every output.', color: 'text-teak-600 dark:text-teak-400', bg: 'bg-teak-50 dark:bg-ink-raised', border: 'border-teak-100' },
+  { icon: FiZap, title: 'Streaming AI Generation', desc: 'Watch your content appear word-by-word in real time — with Reality Check scoring on every output.', color: 'text-teak-600 dark:text-teak-400', bg: 'bg-teak-50 dark:bg-ink-raised', border: 'border-teak-100 dark:border-slate-800' },
   { icon: FiGlobe, title: '23 Languages & Dialects', desc: 'English, Karachi/Lahore Urdu, Gulf Arabic, French, German, Hindi, Chinese, Japanese and many more.', color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50 dark:bg-ink-raised', border: 'border-violet-100 dark:border-slate-800' },
   { icon: FiEdit3, title: 'One-Click Tuning', desc: 'Shorten, boost engagement, add professionalism or reduce hype — refine any output for 1 credit.', color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-50 dark:bg-ink-raised', border: 'border-sky-100 dark:border-slate-800' },
   { icon: FiTrendingUp, title: 'SEO Package Built-in', desc: 'Every generation includes a meta title, meta description, and 5 targeted keywords — automatically.', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-ink-raised', border: 'border-emerald-100 dark:border-slate-800' },
@@ -28,8 +29,8 @@ const FEATURES = [
 
 const STATS = [
   { value: '23', label: 'Languages' },
-  { value: '8', label: 'Content types' },
-  { value: '30', label: 'Blog posts' },
+  { value: '5', label: 'Content types' },
+  { value: String(POSTS.length), label: 'Blog posts' },
   { value: '20', label: 'Free credits' },
 ];
 
@@ -58,7 +59,7 @@ function RotatingLanguageLine() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <span className="inline-flex items-center gap-2 text-base font-semibold text-teak-600 dark:text-teak-400">
+    <span className="inline-flex items-center gap-2 text-base font-semibold text-teak-700 dark:text-teak-400">
       <FiGlobe size={16} className="flex-shrink-0" />
       <AnimatePresence mode="wait">
         <motion.span
@@ -86,7 +87,7 @@ export default function Home() {
       <Seo title="Penlix — AI Content That Converts" description="Penlix is an AI content generator that writes, refines and organises marketing content — blogs, emails, social posts and ads — in minutes." path="/" />
 
       {/* ── Hero ───────────────────────────────────────────────── */}
-      <section className="relative bg-gradient-to-b from-slate-50 via-teak-50/30 to-white dark:from-ink-page dark:via-teak-950/25 dark:to-ink-card pt-20 pb-28 px-4">
+      <section className="relative bg-gradient-to-b from-slate-50 via-teak-50/30 to-white dark:from-ink-page dark:via-teak-950/25 dark:to-ink-card pt-20 pb-20 px-4">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teak-100/40 via-transparent to-transparent dark:from-teak-500/15 dark:via-transparent dark:to-transparent" />
 
         <div className="max-w-4xl mx-auto text-center relative">
@@ -200,7 +201,7 @@ export default function Home() {
       </section>
 
       {/* ── Features ───────────────────────────────────────────── */}
-      <section className="max-w-6xl mx-auto px-4 pb-28">
+      <section className="max-w-6xl mx-auto px-4 pb-20">
         <motion.div
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.2 }}
           className="text-center mb-14"
@@ -236,7 +237,7 @@ export default function Home() {
       </section>
 
       {/* ── CTA ────────────────────────────────────────────────── */}
-      <section className="max-w-2xl mx-auto px-4 pb-32">
+      <section className="max-w-2xl mx-auto px-4 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}
           className="relative bg-gradient-to-br from-teak-600 via-teak-600 to-teak-700 rounded-3xl p-12 shadow-lg shadow-teak-900/25 text-center overflow-hidden"
