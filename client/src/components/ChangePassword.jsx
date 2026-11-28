@@ -36,7 +36,7 @@ export default function ChangePassword() {
   };
 
   return (
-    <div className="mt-4 bg-white dark:bg-ink-card border border-gray-200 dark:border-slate-800 rounded-2xl p-5">
+    <div className="bg-white dark:bg-ink-card border border-gray-200 dark:border-slate-800 rounded-2xl p-5">
       <h2 className="text-sm font-bold text-gray-900 dark:text-white">Change password</h2>
       <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 max-w-md leading-relaxed">
         You will be signed out and asked to sign in again with your new password.

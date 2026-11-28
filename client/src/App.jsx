@@ -11,7 +11,7 @@ import FeedbackButton from './components/FeedbackButton.jsx';
 import Home from './pages/Home.jsx';
 // Route-level code splitting: Home stays eager (it is the landing page),
 // every other page loads on demand so the first visit only downloads the
-// code it needs. Before this, all 15 pages shipped in one ~1.2 MB bundle
+// code it needs. Before this, all 18 pages shipped in one ~1.2 MB bundle
 // and the site felt slow to load, especially on phones.
 const Login = lazy(lazyWithRetry(() => import('./pages/Login.jsx')));
 const Register = lazy(lazyWithRetry(() => import('./pages/Register.jsx')));
@@ -19,6 +19,9 @@ const ForgotPassword = lazy(lazyWithRetry(() => import('./pages/ForgotPassword.j
 const ResetPassword = lazy(lazyWithRetry(() => import('./pages/ResetPassword.jsx')));
 const VerifyEmail = lazy(lazyWithRetry(() => import('./pages/VerifyEmail.jsx')));
 const Dashboard = lazy(lazyWithRetry(() => import('./pages/Dashboard.jsx')));
+const Generate = lazy(lazyWithRetry(() => import('./pages/Generate.jsx')));
+const History = lazy(lazyWithRetry(() => import('./pages/History.jsx')));
+const Settings = lazy(lazyWithRetry(() => import('./pages/Settings.jsx')));
 const Pricing = lazy(lazyWithRetry(() => import('./pages/Pricing.jsx')));
 const PaymentSuccess = lazy(lazyWithRetry(() => import('./pages/PaymentSuccess.jsx')));
 const Admin = lazy(lazyWithRetry(() => import('./pages/Admin.jsx')));
@@ -109,6 +112,9 @@ function AnimatedRoutes() {
           <Route path="/blog/:slug" element={<PageWrapper><BlogPost /></PageWrapper>} />
           <Route path="/payment-success" element={<PrivateRoute><PageWrapper><PaymentSuccess /></PageWrapper></PrivateRoute>} />
           <Route path="/dashboard" element={<PrivateRoute><PageWrapper><Dashboard /></PageWrapper></PrivateRoute>} />
+          <Route path="/generate" element={<PrivateRoute><PageWrapper><Generate /></PageWrapper></PrivateRoute>} />
+          <Route path="/history" element={<PrivateRoute><PageWrapper><History /></PageWrapper></PrivateRoute>} />
+          <Route path="/settings" element={<PrivateRoute><PageWrapper><Settings /></PageWrapper></PrivateRoute>} />
           <Route path="/pdf" element={<PrivateRoute><PageWrapper><PDFAnalyzer /></PageWrapper></PrivateRoute>} />
           <Route path="/admin" element={<AdminRoute><PageWrapper><Admin /></PageWrapper></AdminRoute>} />
           <Route path="*" element={<PageWrapper><NotFound /></PageWrapper>} />
