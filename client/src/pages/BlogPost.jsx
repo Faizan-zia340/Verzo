@@ -123,7 +123,7 @@ export default function BlogPost() {
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-2 border border-teak-300 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-white/10 transition"
+              className="inline-flex items-center gap-2 bg-white/10 border border-white/40 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-white/10 transition"
             >
               See pricing
             </Link>
@@ -138,7 +138,7 @@ export default function BlogPost() {
                 <Link
                   key={r.slug}
                   to={`/blog/${r.slug}`}
-                  className="block bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-teak-300 dark:hover:border-teak-500 transition"
+                  className="block bg-gray-50 dark:bg-ink-card border border-gray-200 dark:border-slate-800 rounded-xl p-4 hover:border-teak-300 dark:hover:border-teak-500 transition"
                 >
                   <span className="block text-xs font-semibold text-indigo-600 dark:text-indigo-400 mb-1.5">{r.keyword}</span>
                   <span className="block text-sm font-bold text-gray-900 dark:text-white leading-snug">{r.title}</span>

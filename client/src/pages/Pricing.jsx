@@ -44,7 +44,7 @@ export default function Pricing() {
   }, []);
 
   const handleBuy = async (plan) => {
-    if (plan.free) { navigate('/register'); return; }
+    if (plan.free) { navigate(user ? '/dashboard' : '/register'); return; }
     if (!user) { navigate('/login'); return; }
 
     setLoadingPlan(plan.id);
@@ -68,19 +68,17 @@ export default function Pricing() {
           id: 'free',
           name: 'Free',
           price: 'Free',
-          credits: plans.freeCredits,
-          color: 'gray',
-          features: [`${plans.freeCredits} credits on signup`, 'All content types', 'Content history', 'Community support'],
+          credits: plans.freeCredits ?? 0,
+          features: [`${plans.freeCredits ?? 0} credits on signup`, 'All content types', 'Content history', 'Community support'],
           cta: 'Get Started Free',
           free: true,
         },
         ...plans.packages.map((pkg) => ({
           id: pkg.id,
           name: pkg.name,
-          price: `$${(pkg.amount / 100).toFixed(2)}`,
-          credits: pkg.credits,
-          color: pkg.id === 'pro' ? 'violet' : 'indigo',
-          features: PAID_FEATURES[pkg.id] || [`${pkg.credits} credits`, 'All content types', 'Content history'],
+          price: `$${((pkg.amount ?? 0) / 100).toFixed(2)}`,
+          credits: pkg.credits ?? 0,
+          features: PAID_FEATURES[pkg.id] || [`${pkg.credits ?? 0} credits`, 'All content types', 'Content history'],
           cta: 'Buy Now',
           popular: pkg.popular,
         })),
@@ -88,7 +86,7 @@ export default function Pricing() {
     : [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teak-50 to-white dark:from-ink-page dark:to-ink-card">
+    <div className="bg-gradient-to-br from-teak-50 to-white dark:from-ink-page dark:to-ink-card">
       <Seo title="Penlix Pricing — Buy Credits, No Subscription" description="Buy Penlix credits once and use them whenever. Simple, transparent pricing with no subscriptions and no surprises." path="/pricing" />
       <div className="max-w-5xl mx-auto px-4 py-16">
         <div className="text-center mb-14">
@@ -131,16 +129,16 @@ export default function Pricing() {
                   ${plan.popular ? 'border-teak-500 ring-2 ring-teak-500' : 'border-gray-200 dark:border-slate-800'}`}
               >
                 {plan.popular && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-teak-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow">
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-teak-600 text-white text-xs font-bold px-4 py-1 rounded-full shadow">
                     Most Popular
                   </span>
                 )}
 
                 <div className="mb-6">
                   <p className="text-sm font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1">{plan.name}</p>
-                  <div className="flex items-end gap-1">
+                  <div className="flex flex-wrap items-end gap-1">
                     <span className="text-4xl font-extrabold text-gray-900 dark:text-white">{plan.price}</span>
-                    {!plan.free && <span className="text-gray-400 dark:text-slate-500 text-sm mb-1">one-time</span>}
+                    {!plan.free && <span className="text-gray-400 dark:text-slate-500 text-sm mb-1 whitespace-nowrap">one-time</span>}
                   </div>
                   <div className="flex items-center gap-1.5 mt-2">
                     <FiZap className="text-teak-600 dark:text-teak-400" size={14} />
@@ -159,7 +157,7 @@ export default function Pricing() {
 
                 <button
                   onClick={() => handleBuy(plan)}
-                  disabled={loadingPlan === plan.id}
+                  disabled={loadingPlan !== null}
                   className={`w-full py-3 rounded-xl font-semibold text-sm transition disabled:opacity-60 flex items-center justify-center gap-2
                     ${plan.popular
                       ? 'bg-teak-600 text-white hover:bg-teak-700 shadow-md'

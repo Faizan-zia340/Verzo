@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.js';
 
 const columns = [
   {
@@ -17,17 +18,19 @@ const columns = [
       { to: '/', label: 'Home' },
     ],
   },
-  {
-    heading: 'Account',
-    links: [
-      { to: '/login', label: 'Sign in' },
-      { to: '/register', label: 'Get started free' },
-    ],
-  },
 ];
 
 export default function Footer() {
+  const { user } = useAuth();
   const year = new Date().getFullYear();
+  // Signed-in visitors already have an account: show Dashboard
+  // instead of "Sign in" / "Get started free".
+  const accountLinks = user
+    ? [{ to: '/dashboard', label: 'Dashboard' }]
+    : [
+        { to: '/login', label: 'Sign in' },
+        { to: '/register', label: 'Get started free' },
+      ];
   return (
     <footer className="bg-gray-50 dark:bg-ink-page border-t border-gray-100 dark:border-slate-800">
       {/* pb-24 leaves clearance for the fixed Feedback button so it
@@ -61,9 +64,24 @@ export default function Footer() {
               </ul>
             </div>
           ))}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Account</h3>
+            <ul className="mt-3 space-y-2.5">
+              {accountLinks.map((link) => (
+                <li key={link.to + link.label}>
+                  <Link
+                    to={link.to}
+                    className="text-sm text-gray-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-ink-link transition"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="mt-10 pt-6 border-t border-gray-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm text-gray-500 dark:text-slate-400">© {year} Penlix. All rights reserved.</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400">{`© ${year} Penlix. All rights reserved.`}</p>
           <p className="text-sm text-gray-400 dark:text-slate-500">Made for creators, marketers and teams.</p>
         </div>
       </div>

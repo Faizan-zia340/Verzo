@@ -14,7 +14,7 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     setLoading(true);
     setError('');
     try {
@@ -40,16 +40,28 @@ export default function ForgotPassword() {
         </p>
 
         {error && (
-          <div className="flex items-start gap-3 bg-red-50 dark:bg-ink-raised border border-red-100 text-red-700 dark:text-red-300 text-sm px-4 py-3.5 rounded-xl mb-5">
+          <div className="flex items-start gap-3 bg-red-50 dark:bg-ink-raised border border-red-100 dark:border-red-900 text-red-700 dark:text-red-300 text-sm px-4 py-3.5 rounded-xl mb-5">
             <FiAlertCircle size={15} className="flex-shrink-0 mt-0.5 text-red-500" />
             <p className="text-xs">{error}</p>
           </div>
         )}
 
         {sent ? (
-          <div className="bg-teak-50 dark:bg-ink-raised border border-teak-100 text-teak-800 dark:text-teak-400 text-sm px-4 py-3.5 rounded-xl mb-5">
-            If an account exists with that email, a password reset link has been sent. Please check your inbox (and spam folder) — the link expires in 1 hour.
-          </div>
+          <>
+            <div className="bg-teak-50 dark:bg-ink-raised border border-teak-100 text-teak-800 dark:text-teak-400 text-sm px-4 py-3.5 rounded-xl mb-5">
+              If an account exists with that email, a password reset link has been sent. Please check your inbox (and spam folder) — the link expires in 1 hour.
+            </div>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => handleSubmit()} disabled={loading}
+                className="flex-1 bg-teak-600 hover:bg-teak-700 text-white py-3 rounded-xl font-bold transition disabled:opacity-60 text-sm shadow-md shadow-teak-900/20">
+                {loading ? 'Sending...' : 'Resend link'}
+              </button>
+              <button type="button" onClick={() => setSent(false)}
+                className="flex-1 border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-slate-200 py-3 rounded-xl font-semibold hover:bg-gray-50 dark:hover:bg-ink-raised transition text-sm">
+                Use a different email
+              </button>
+            </div>
+          </>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
