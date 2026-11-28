@@ -101,6 +101,10 @@ router.post('/grant-credits', asyncHandler(async (req, res) => {
   }
   const error = validateCreditAdjustment(credits);
   if (error) return res.status(400).json({ message: error });
+  // Temporary cap until payments rework the grant flow: max 20 per grant.
+  if (Math.abs(credits) > 20) {
+    return res.status(400).json({ message: 'Max 20 credits per grant' });
+  }
   const user = await User.findOneAndUpdate(
     { email: email.toLowerCase().trim() },
     { $inc: { credits } },
