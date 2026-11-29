@@ -5,6 +5,7 @@ import { generateToken, cookieOptions } from '../utils/jwt.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendPasswordResetEmail, sendVerificationEmail, sendTwoFactorEmail } from '../utils/sendEmail.js';
 import { createVerificationToken, applyVerificationGrant } from '../utils/emailVerification.js';
+import { hasTempMailMx } from '../utils/tempMailMx.js';
 import {
   isLocked,
   lockRetryAfterSeconds,
@@ -55,6 +56,13 @@ export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
   if (await User.findOne({ email })) {
     return res.status(400).json({ message: 'Email already in use' });
+  }
+  // Dynamic temp-mail check, after the static blocklist (Joi): temp-mail.org
+  // rotates a new domain roughly daily, but its MX records always point at
+  // the same mail infrastructure, which this catches. Fails open on DNS
+  // errors, so a DNS outage never blocks real signups.
+  if (await hasTempMailMx(email)) {
+    return res.status(400).json({ message: 'Please use a permanent email address' });
   }
   // A new account starts with 0 credits and unverified email. The 20 free
   // signup credits are granted only when the verify link is clicked — an
