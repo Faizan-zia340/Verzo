@@ -43,8 +43,25 @@ describe('isDisposableEmail', () => {
     assert.equal(isDisposableEmail('someone@mailinator.com.evil.com'), false);
   });
 
+  it('rejects the gap domains the maintained package misses', () => {
+    // lazago.com is a temp-mail.org domain: a test account registered with
+    // it on 2026-11-29 because no list covered it. tempmail.com is likewise
+    // absent from the maintained package, so this also proves the curated
+    // extras are merged in.
+    for (const domain of [
+      'lazago.com', 'goldvester.com', 'mail.tm', 'tmail.com', 'tempmail.com',
+    ]) {
+      assert.equal(isDisposableEmail(`someone@${domain}`), true, domain);
+    }
+  });
+
+  it('rejects domains only the maintained package knows', () => {
+    // email-temp.com is in the maintained list but was never in the curated one.
+    assert.equal(isDisposableEmail('someone@email-temp.com'), true);
+  });
+
   it('the blocklist is a non-empty set kept in one place', () => {
     assert.ok(DISPOSABLE_DOMAINS instanceof Set);
-    assert.ok(DISPOSABLE_DOMAINS.size >= 20);
+    assert.ok(DISPOSABLE_DOMAINS.size >= 10000);
   });
 });
