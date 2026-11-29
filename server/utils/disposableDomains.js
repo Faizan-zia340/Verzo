@@ -51,6 +51,29 @@ const EXTRA_DOMAINS = new Set([
   'lazago.com', 'goldvester.com',
   // Other providers the maintained package misses.
   'mail.tm', 'tmail.com',
+  // temp-mail.org's rotating domains (IsTempMail provider list, 2026-11-29).
+  // None of these 100 were in any list before — temp-mail.org rotates a new
+  // domain roughly daily, so this set needs refreshing over time.
+  'atinjo.com', 'jparksky.com', 'gopicta.com', 'akixpres.com', 'deposin.com',
+  'flemist.com', 'newtrea.com', 'muhaos.com', 'manupay.com', '2insp.com',
+  'vluwork.com', 'amiralty.com', 'alibto.com', 'bitonc.com', 'shasaki.com',
+  'bitoini.com', 'iaciu.com', 'fentaoba.com', 'advarm.com', 'esyline.com',
+  'penesta.com', 'noxgem.com', 'lotbrush.com', 'ikaus.com', 'inraud.com',
+  'iapapi.com', 'justnapa.com', 'inreur.com', 'kynninc.com', 'bitmah.com',
+  'vektoru.com', 'matkind.com', 'taoxe.com', 'googxs.com', 'tikwel.com',
+  'doreact.com', '4nly.com', 'alf5.com', 'trepolan.com', 'ifcoat.com',
+  'muskarm.com', 'workpolo.com', 'dosbee.com', 'herojp.com', 'brixozu.com',
+  'bncinema.com', 'aspensif.com', 'fanchatu.com', 'fixscal.com', 'preparmy.com',
+  'lidugw.com', 'aratrin.com', 'afterdo.com', 'hotkev.com', 'synsky.com',
+  'ocuser.com', 'woraco.com', 'dyleris.com', 'xgshare.com', 'adsprite.com',
+  'ziniche.com', 'divahd.com', 'zemyai.com', 'soliset.com', 'pipkos.com',
+  'vigayu.com', 'lovadio.com', 'homephit.com', 'heavty.com', 'kinws.com',
+  'icotz.com', 'doefy.com', 'mitvec.com', 'fivejm.com', 'widenely.com',
+  'rjsou.com', 'wproll.com', 'timewebx.com', 'duvips.com', 'dysonc.com',
+  'buloan.com', 'acoxs.com', 'gouziben.com', 'fisedo.com', 'ezimb.com',
+  'bevriz.com', 'gagbar.com', 'promcool.com', 'jphonet.com', 'sealjump.com',
+  'sagarlic.com', 'luckfeed.com', 'rapplo.com', 'sudaley.com', 'suahi.com',
+  'gicont.com', 'meikeya.com', 'xhseeds.com', 'tongtode.com', 'ywbin.com',
 ]);
 
 export const DISPOSABLE_DOMAINS = new Set([...maintainedDomains, ...wildcardDomains, ...EXTRA_DOMAINS]);

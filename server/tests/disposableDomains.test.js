@@ -50,6 +50,7 @@ describe('isDisposableEmail', () => {
     // extras are merged in.
     for (const domain of [
       'lazago.com', 'goldvester.com', 'mail.tm', 'tmail.com', 'tempmail.com',
+      'atinjo.com', 'ywbin.com',
     ]) {
       assert.equal(isDisposableEmail(`someone@${domain}`), true, domain);
     }
