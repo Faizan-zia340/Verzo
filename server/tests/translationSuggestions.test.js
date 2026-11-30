@@ -15,7 +15,7 @@ const valid = {
 };
 
 describe('SUGGESTION_LANGUAGES', () => {
-  it('covers the 23 generation languages plus the blog language urdu', () => {
+  it('covers the 24 generation languages (including urdu)', () => {
     assert.equal(SUGGESTION_LANGUAGES.length, 24);
     assert.equal(new Set(SUGGESTION_LANGUAGES).size, 24);
     for (const key of [

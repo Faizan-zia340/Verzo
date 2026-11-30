@@ -39,6 +39,13 @@ describe('language instructions', () => {
     assert.ok(prompt.startsWith('OUTPUT LANGUAGE — CRITICAL: Write the ENTIRE response in Roman Urdu (Karachi street style).'));
   });
 
+  it('urdu anchors Urdu script, not English', () => {
+    const prompt = buildPrompt({ ...base, language: 'urdu' });
+    assert.ok(prompt.startsWith('OUTPUT LANGUAGE — CRITICAL: Write the ENTIRE response in Urdu (Urdu script).'));
+    assert.match(LANGUAGE_MAP.urdu, /اردو/);
+    assert.doesNotMatch(prompt, /Write the ENTIRE response in American English/);
+  });
+
   it('unknown language falls back to American English', () => {
     const prompt = buildPrompt({ ...base, language: 'klingon' });
     assert.ok(prompt.startsWith('OUTPUT LANGUAGE — CRITICAL: Write the ENTIRE response in American English.'));

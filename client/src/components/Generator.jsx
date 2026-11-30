@@ -116,7 +116,7 @@ const SOCIAL_SUBTYPES = [
 // Speech-recognition locale per output language (Web Speech API).
 const SPEECH_LANG = {
   english_us: 'en-US', english_uk: 'en-GB',
-  roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK',
+  roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK', urdu: 'ur-PK',
   arabic_msa: 'ar-SA', arabic_gulf: 'ar-AE',
   spanish_latam: 'es-MX', spanish_spain: 'es-ES',
   french: 'fr-FR', german: 'de-DE', portuguese_brazil: 'pt-BR',
@@ -141,6 +141,7 @@ const LANGUAGES = [
     { value: 'english_uk', label: '🇬🇧 English (UK)' },
   ]},
   { group: 'Urdu', options: [
+    { value: 'urdu', label: '🇵🇰 Urdu (اردو)' },
     { value: 'roman_urdu_karachi', label: '🇵🇰 Roman Urdu (Karachi)' },
     { value: 'roman_urdu_lahore', label: '🇵🇰 Roman Urdu (Lahore)' },
   ]},

@@ -1,5 +1,5 @@
-// Languages a translation can be suggested for — the 23 generation
-// languages plus `urdu`, the blog-post language. Keep in sync with
+// Languages a translation can be suggested for — the 24 generation
+// languages (including `urdu`). Keep in sync with
 // server/utils/suggestionValidation.js SUGGESTION_LANGUAGES and the
 // glossary's `languages` (client/src/content/glossary.json).
 export const SUGGESTION_LANGUAGES = [
