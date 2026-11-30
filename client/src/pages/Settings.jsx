@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiDownload } from 'react-icons/fi';
+import { FiDownload, FiMoon, FiSun } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext.js';
 import api from '../services/api.js';
@@ -18,6 +18,15 @@ export default function Settings() {
   // the profile loads, so an already-enabled account shows as on.
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [twoFactorLoading, setTwoFactorLoading] = useState(false);
+  // Appearance — light / dark theme. Same mechanism the navbar toggle
+  // used: the saved `penlix-theme` preference is applied on load by
+  // index.html + index.js; this only switches it and persists it.
+  const [darkMode, setDarkMode] = useState(() => document.documentElement.classList.contains('dark'));
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    localStorage.setItem('penlix-theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   useEffect(() => {
     setTwoFactorEnabled(user?.twoFactorEnabled === true);
@@ -85,6 +94,27 @@ export default function Settings() {
         <div className="space-y-4">
           <EditProfile />
           <ChangePassword />
+
+          {/* Appearance — light / dark theme (moved here from the navbar). */}
+          <div className="bg-white dark:bg-ink-card border border-gray-200 dark:border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h2 className="text-sm font-bold text-gray-900 dark:text-white">Appearance</h2>
+              <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 max-w-md leading-relaxed">
+                Choose how Penlix looks. Your choice is saved on this device.
+              </p>
+              <p className="text-xs font-semibold mt-1.5 text-gray-500 dark:text-slate-400">
+                Current: {darkMode ? 'Dark' : 'Light'}
+              </p>
+            </div>
+            <button
+              onClick={() => setDarkMode((value) => !value)}
+              className="bg-gray-100 dark:bg-ink-raised hover:bg-gray-200 dark:hover:bg-ink-raised text-gray-700 dark:text-slate-200 text-sm font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 flex-shrink-0"
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {darkMode ? <FiSun size={14} /> : <FiMoon size={14} />}
+              {darkMode ? 'Light mode' : 'Dark mode'}
+            </button>
+          </div>
 
           {/* Security — two-step verification (email OTP). */}
           <div className="bg-white dark:bg-ink-card border border-gray-200 dark:border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4 flex-wrap">
