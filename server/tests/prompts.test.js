@@ -46,7 +46,7 @@ describe('language instructions', () => {
     assert.doesNotMatch(prompt, /Write the ENTIRE response in American English/);
   });
 
-  it('the sixty-nine new languages anchor their own language, not English', () => {
+  it('the seventy-five new languages anchor their own language, not English', () => {
     for (const [value, name, native] of [
       ['tamil', 'Tamil', /தமிழில்/],
       ['telugu', 'Telugu', /తెలుగులో/],
@@ -102,6 +102,12 @@ describe('language instructions', () => {
       ['albanian', 'Albanian', /shqip/],
       ['macedonian', 'Macedonian', /македонски/],
       ['belarusian', 'Belarusian', /беларускай/],
+      ['esperanto', 'Esperanto', /Esperanto/],
+      ['latin', 'Latin', /Latine/],
+      ['basque', 'Basque', /euskara batuan/],
+      ['icelandic', 'Icelandic', /íslensku/],
+      ['galician', 'Galician', /galego/],
+      ['luxembourgish', 'Luxembourgish', /Lëtzebuergesch/],
       ['amharic', 'Amharic', /አማርኛ/],
       ['yoruba', 'Yoruba', /Yorùbá/],
       ['igbo', 'Igbo', /Igbo/],

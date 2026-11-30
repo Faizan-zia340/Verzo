@@ -122,7 +122,7 @@ const SPEECH_LANG = {
   chinese_simplified: 'zh-CN', japanese: 'ja-JP', korean: 'ko-KR', cantonese: 'yue-Hant-HK', mongolian: 'mn-MN', tibetan: 'bo-CN', uyghur: 'ug-CN',
   kazakh: 'kk-KZ', uzbek: 'uz-UZ', kyrgyz: 'ky-KG', tajik: 'tg-TJ', turkmen: 'tk-TM',
   arabic_msa: 'ar-SA', arabic_gulf: 'ar-AE', persian: 'fa-IR', turkish: 'tr-TR', hebrew: 'he-IL', kurdish: 'ku-TR', azerbaijani: 'az-AZ', armenian: 'hy-AM', georgian: 'ka-GE',
-  spanish_spain: 'es-ES', french: 'fr-FR', german: 'de-DE', italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', polish: 'pl-PL', ukrainian: 'uk-UA', czech: 'cs-CZ', slovak: 'sk-SK', hungarian: 'hu-HU', romanian: 'ro-RO', bulgarian: 'bg-BG', greek: 'el-GR', danish: 'da-DK', finnish: 'fi-FI', norwegian: 'nb-NO', swedish: 'sv-SE', croatian: 'hr-HR', serbian: 'sr-RS', slovenian: 'sl-SI', lithuanian: 'lt-LT', latvian: 'lv-LV', estonian: 'et-EE', catalan: 'ca-ES', welsh: 'cy-GB', irish: 'ga-IE', maltese: 'mt-MT', bosnian: 'bs-BA', albanian: 'sq-AL', macedonian: 'mk-MK', belarusian: 'be-BY',
+  spanish_spain: 'es-ES', french: 'fr-FR', german: 'de-DE', italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', polish: 'pl-PL', ukrainian: 'uk-UA', czech: 'cs-CZ', slovak: 'sk-SK', hungarian: 'hu-HU', romanian: 'ro-RO', bulgarian: 'bg-BG', greek: 'el-GR', danish: 'da-DK', finnish: 'fi-FI', norwegian: 'nb-NO', swedish: 'sv-SE', croatian: 'hr-HR', serbian: 'sr-RS', slovenian: 'sl-SI', lithuanian: 'lt-LT', latvian: 'lv-LV', estonian: 'et-EE', catalan: 'ca-ES', welsh: 'cy-GB', irish: 'ga-IE', maltese: 'mt-MT', bosnian: 'bs-BA', albanian: 'sq-AL', macedonian: 'mk-MK', belarusian: 'be-BY', esperanto: 'eo', latin: 'la', basque: 'eu-ES', icelandic: 'is-IS', galician: 'gl-ES', luxembourgish: 'lb-LU',
   swahili: 'sw-KE', amharic: 'am-ET', yoruba: 'yo-NG', igbo: 'ig-NG', hausa: 'ha-NG', zulu: 'zu-ZA', xhosa: 'xh-ZA', somali: 'so-SO', afrikaans: 'af-ZA', shona: 'sn-ZW',
   spanish_latam: 'es-MX', portuguese_brazil: 'pt-BR', quechua: 'qu-PE', guarani: 'gn-PY', haitian_creole: 'ht-HT',
   maori: 'mi-NZ', samoan: 'sm-WS', hawaiian: 'haw-US',
@@ -235,6 +235,12 @@ const LANGUAGES = [
     { value: 'albanian', label: '🇦🇱 Albanian' },
     { value: 'macedonian', label: '🇲🇰 Macedonian (македонски)' },
     { value: 'belarusian', label: '🇧🇾 Belarusian (беларуская)' },
+    { value: 'esperanto', label: '🌍 Esperanto' },
+    { value: 'latin', label: '🏛️ Latin (lingua Latina)' },
+    { value: 'basque', label: '🇪🇸 Basque (euskara)' },
+    { value: 'icelandic', label: '🇮🇸 Icelandic (íslenska)' },
+    { value: 'galician', label: '🇪🇸 Galician (galego)' },
+    { value: 'luxembourgish', label: '🇱🇺 Luxembourgish (Lëtzebuergesch)' },
   ]},
   { group: 'African', options: [
     { value: 'swahili', label: '🌍 Swahili' },
@@ -1165,7 +1171,7 @@ export default function Generator() {
 
           {/* Row 2: Language (grouped) */}
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(102 options)</span></label>
+            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(108 options)</span></label>
             <select name="language" value={form.language} onChange={handleChange} className={selectClass}>
               {LANGUAGES.map(({ group, options }) => (
                 <optgroup key={group} label={group}>

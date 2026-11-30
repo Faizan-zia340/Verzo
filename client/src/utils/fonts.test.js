@@ -4,7 +4,7 @@ import {
   SCRIPT_GROUPS, scriptOf, resolveFont, fontStack, googleFontsUrl,
 } from './fonts.js';
 
-const ALL_102 = [
+const ALL_108 = [
   'english_us', 'english_uk', 'urdu', 'roman_urdu_karachi', 'roman_urdu_lahore', 'punjabi',
   'pashto', 'sindhi', 'hindi', 'bengali', 'tamil', 'telugu',
   'marathi', 'gujarati', 'kannada', 'malayalam', 'odia', 'assamese',
@@ -19,6 +19,7 @@ const ALL_102 = [
   'danish', 'finnish', 'norwegian', 'swedish', 'croatian', 'serbian',
   'slovenian', 'lithuanian', 'latvian', 'estonian', 'catalan', 'welsh',
   'irish', 'maltese', 'bosnian', 'albanian', 'macedonian', 'belarusian',
+  'esperanto', 'latin', 'basque', 'icelandic', 'galician', 'luxembourgish',
   'swahili', 'amharic', 'yoruba', 'igbo', 'hausa', 'zulu',
   'xhosa', 'somali', 'afrikaans', 'shona', 'spanish_latam', 'portuguese_brazil',
   'quechua', 'guarani', 'haitian_creole', 'maori', 'samoan', 'hawaiian',
@@ -34,9 +35,9 @@ test('every script group lists at least 2 unique fonts', () => {
   }
 });
 
-test('all 102 generation languages map to a script group', () => {
-  assert.equal(ALL_102.length, 102);
-  for (const lang of ALL_102) assert.ok(SCRIPT_GROUPS[scriptOf(lang)], `${lang} has no script group`);
+test('all 108 generation languages map to a script group', () => {
+  assert.equal(ALL_108.length, 108);
+  for (const lang of ALL_108) assert.ok(SCRIPT_GROUPS[scriptOf(lang)], `${lang} has no script group`);
 });
 
 test('Thai maps to its own script group with a Noto default', () => {

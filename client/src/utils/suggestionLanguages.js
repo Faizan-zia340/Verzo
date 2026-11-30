@@ -1,4 +1,4 @@
-// Languages a translation can be suggested for — the 102 generation
+// Languages a translation can be suggested for — the 108 generation
 // languages. Keep in sync with
 // server/utils/suggestionValidation.js SUGGESTION_LANGUAGES and the
 // glossary's `languages` (client/src/content/glossary.json).
@@ -105,4 +105,10 @@ export const SUGGESTION_LANGUAGES = [
   { value: 'maori', label: 'Maori' },
   { value: 'samoan', label: 'Samoan' },
   { value: 'hawaiian', label: 'Hawaiian' },
+  { value: 'esperanto', label: 'Esperanto' },
+  { value: 'latin', label: 'Latin' },
+  { value: 'basque', label: 'Basque' },
+  { value: 'icelandic', label: 'Icelandic' },
+  { value: 'galician', label: 'Galician' },
+  { value: 'luxembourgish', label: 'Luxembourgish' },
 ];

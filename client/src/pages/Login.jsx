@@ -9,7 +9,7 @@ const DB_ERROR_KEYWORDS = ['database', 'unreachable', 'temporarily', 'buffering'
 
 const FEATURES = [
   'AI streaming — watch content appear live',
-  '102 languages including Urdu, Roman Urdu & Arabic',
+  '108 languages including Urdu, Roman Urdu & Arabic',
   'Reality Check scoring on every output',
   'SEO package included with every generation',
   'Inline images with Penlix Vision analysis',
@@ -118,7 +118,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex">
-      <Seo title="Log in to Penlix — AI Content Generator" description="Log in to Penlix to generate blogs, emails, social posts and ads in 102 languages." path="/login" noindex />
+      <Seo title="Log in to Penlix — AI Content Generator" description="Log in to Penlix to generate blogs, emails, social posts and ads in 108 languages." path="/login" noindex />
 
       {/* ── Left: Feature panel ──────────────────────────────── */}
       <div className="hidden lg:flex w-[44%] bg-gradient-to-br from-gray-950 via-teak-950 to-gray-900 flex-col justify-between p-12 flex-shrink-0">

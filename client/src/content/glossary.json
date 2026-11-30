@@ -101,7 +101,13 @@
     "haitian_creole",
     "maori",
     "samoan",
-    "hawaiian"
+    "hawaiian",
+    "esperanto",
+    "latin",
+    "basque",
+    "icelandic",
+    "galician",
+    "luxembourgish"
   ],
   "terms": {}
 }
