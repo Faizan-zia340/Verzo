@@ -42,9 +42,23 @@ router.get('/stats', asyncHandler(async (req, res) => {
   res.status(200).json({ userCount, totalCredits, contextCount, totalGenerations });
 }));
 
+// Activity feed date filter — only these ranges are accepted; anything
+// else is rejected so a bad query can never widen the feed silently.
+// Pure, so it is unit-testable without a database.
+export const ACTIVITY_DAY_RANGES = [3, 7, 15, 30];
+export const parseActivityDays = (days) => {
+  if (days === undefined || days === null || days === '') return { days: null };
+  const n = Number(days);
+  if (!Number.isInteger(n) || !ACTIVITY_DAY_RANGES.includes(n)) return { error: 'days must be one of 3, 7, 15, 30' };
+  return { days: n };
+};
+
 // Recent activity feed
 router.get('/activity', asyncHandler(async (req, res) => {
-  const activity = await Content.find()
+  const { days, error } = parseActivityDays(req.query.days);
+  if (error) return res.status(400).json({ message: error });
+  const filter = days ? { createdAt: { $gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000) } } : {};
+  const activity = await Content.find(filter)
     .sort({ createdAt: -1 })
     .limit(20)
     .populate('user', 'name email')

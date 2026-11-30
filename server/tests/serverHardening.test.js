@@ -11,7 +11,7 @@ import { isTokenStale } from '../middleware/auth.js';
 import User from '../models/User.js';
 import { ragSchema } from '../utils/validators.js';
 import { clampHistoryLimit, MAX_HISTORY_LIMIT, EXPORT_LIMIT } from '../routes/history.js';
-import { validateCreditAdjustment } from '../routes/admin.js';
+import { validateCreditAdjustment, parseActivityDays } from '../routes/admin.js';
 import { persistApprovedTerm, GLOSSARY_PATH } from '../routes/glossary.js';
 import { authEmailLimiter } from '../middleware/userRateLimit.js';
 
@@ -109,6 +109,25 @@ describe('admin credit adjustment bounds', () => {
     assert.match(validateCreditAdjustment(0), /zero/);
     assert.match(validateCreditAdjustment(1001), /between/);
     assert.match(validateCreditAdjustment(-1001), /between/);
+  });
+});
+
+describe('admin activity day ranges', () => {
+  it('accepts no filter and the four ranges', () => {
+    assert.deepEqual(parseActivityDays(undefined), { days: null });
+    assert.deepEqual(parseActivityDays(''), { days: null });
+    assert.deepEqual(parseActivityDays('3'), { days: 3 });
+    assert.deepEqual(parseActivityDays('7'), { days: 7 });
+    assert.deepEqual(parseActivityDays('15'), { days: 15 });
+    assert.deepEqual(parseActivityDays('30'), { days: 30 });
+  });
+
+  it('rejects anything else', () => {
+    assert.match(parseActivityDays('5').error, /3, 7, 15, 30/);
+    assert.match(parseActivityDays('0').error, /3, 7, 15, 30/);
+    assert.match(parseActivityDays('-7').error, /3, 7, 15, 30/);
+    assert.match(parseActivityDays('abc').error, /3, 7, 15, 30/);
+    assert.match(parseActivityDays('7.5').error, /3, 7, 15, 30/);
   });
 });
 
