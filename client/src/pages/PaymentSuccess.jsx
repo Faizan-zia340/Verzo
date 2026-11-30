@@ -6,7 +6,7 @@ import Seo from '../components/Seo.jsx';
 import api from '../services/api.js';
 import { useCredits } from '../context/CreditContext.js';
 
-// Payment Success verifies the Stripe checkout session (?session_id=)
+// Payment Success verifies the checkout session (?session_id=)
 // before claiming anything: success is shown only when the session is
 // paid AND the webhook has already credited the purchase. A paid session
 // whose webhook hasn't landed yet shows "still processing" — never a
@@ -51,7 +51,7 @@ export default function PaymentSuccess() {
     verifying: {
       icon: <span className="animate-spin h-14 w-14 border-4 border-teak-200 border-t-teak-600 rounded-full mx-auto mb-4 block" />,
       title: 'Verifying your payment…',
-      text: 'Please wait while we confirm your payment with Stripe.',
+      text: 'Please wait while we confirm your payment.',
     },
     granted: {
       icon: <FiCheckCircle size={56} className="text-green-500 mx-auto mb-4" />,
@@ -73,7 +73,7 @@ export default function PaymentSuccess() {
     'no-session': {
       icon: <FiAlertCircle size={56} className="text-amber-500 mx-auto mb-4" />,
       title: 'No payment to verify',
-      text: 'This page needs a payment session to check. If you just paid, open it from the link Stripe sent you, or check your Dashboard.',
+      text: 'This page needs a payment session to check. If you just paid, open it from the link in your payment confirmation, or check your Dashboard.',
     },
   }[state];
 
