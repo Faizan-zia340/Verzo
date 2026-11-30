@@ -112,7 +112,7 @@ Sirf tab jab aap usay bina parhe bhej dein. Penlix ki emails mein khaas details 
 Cold email pehli dafa likhi jati hai — is mein aap ko apna taaruf aur aik wajah deni hoti hai ke reader jawab kyun de. Follow-up usi baat ko yaad dilata hai — naram lehja, mukhtasar dobara, aur aik naya reason.
 
 **Kya AI email mein Urdu bhi likh sakta hai?**
-Ji — Penlix 33 languages mein likhta hai, jin mein Roman Urdu (Karachi aur Lahore dialects) bhi shamil hain. Roman Urdu mein email likhna aise hi hai: language chunein aur baaqi marhale wohi hain. Urdu mein professional email likhne ka mukammal tareeqa yahan hai: [Urdu mein professional email kaise likhein](/blog/urdu-mein-professional-email-kaise-likhein).
+Ji — Penlix 102 languages mein likhta hai, jin mein Roman Urdu (Karachi aur Lahore dialects) bhi shamil hain. Roman Urdu mein email likhna aise hi hai: language chunein aur baaqi marhale wohi hain. Urdu mein professional email likhne ka mukammal tareeqa yahan hai: [Urdu mein professional email kaise likhein](/blog/urdu-mein-professional-email-kaise-likhein).
 
 ## Shuru karein
 
