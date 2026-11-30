@@ -4,6 +4,7 @@ import { useCredits } from '../context/CreditContext.js';
 import { apiUrl } from '../services/apiUrl.js';
 import toast from 'react-hot-toast';
 import FontPicker from './FontPicker.jsx';
+import OutOfCreditsCard from './OutOfCreditsCard.jsx';
 import { scriptOf, googleFontsUrl, useContentFont } from '../utils/fonts.js';
 import {
   FiZap, FiCopy, FiDownload, FiCheck, FiHome, FiSmartphone, FiMail,
@@ -341,6 +342,9 @@ const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 const hasInlineImages = (text) => /\[IMAGE:\d+\]/.test(text);
 
+// HTTP 402 from reserveCredit — the server's exact message is 'Insufficient credits'.
+const isOutOfCredits = (status, message) => status === 402 || message === 'Insufficient credits';
+
 export default function Generator() {
   const { deductCredit, fetchCredits, credits } = useCredits();
   const [form, setForm] = useState({ type: 'blog', subtype: '', prompt: '', tone: 'professional', length: 'medium', language: 'english_us', format: 'paragraphs', ...DETAILS_DEFAULTS });
@@ -357,6 +361,7 @@ export default function Generator() {
   const [fetchingImages, setFetchingImages] = useState(false);
   const [tuning, setTuning] = useState('');
   const [error, setError] = useState('');
+  const [outOfCredits, setOutOfCredits] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showImages, setShowImages] = useState(false);
   // RAG: answer from the admin's saved context documents instead of the
@@ -589,11 +594,12 @@ export default function Generator() {
     }
     setFieldErrors({});
     if (credits !== null && credits < 1) {
+      setOutOfCredits(true);
       toast.error('Not enough credits. Please buy more.');
       return;
     }
     stopListen();
-    setLoading(true); setFetchingImages(false); setError(''); setOutput(''); setSeoData(null); setImages([]); setImageOptions([]); setDisplayImages([]); setContentId(null); setRealityCheck(null); setQualityReport(null);
+    setLoading(true); setFetchingImages(false); setError(''); setOutOfCredits(false); setOutput(''); setSeoData(null); setImages([]); setImageOptions([]); setDisplayImages([]); setContentId(null); setRealityCheck(null); setQualityReport(null);
 
     // RAG generation: POST /api/generate/rag with the prompt (and optional
     // topic keywords for the keyword fallback). Exactly 1 credit, and the
@@ -612,6 +618,7 @@ export default function Generator() {
         if (!response.ok) {
           const msg = data.message || 'RAG generation failed. Please try again.';
           setError(msg);
+          setOutOfCredits(isOutOfCredits(response.status, data.message));
           toast.error(msg, { id: ragToast });
           setLoading(false);
           return;
@@ -650,6 +657,7 @@ export default function Generator() {
         if (!response.ok) {
           const msg = data.message || 'Generation failed. Please try again.';
           setError(msg);
+          setOutOfCredits(isOutOfCredits(response.status, data.message));
           toast.error(msg, { id: genToast });
           setLoading(false);
           return;
@@ -694,6 +702,7 @@ export default function Generator() {
         const err = await response.json().catch(() => ({}));
         const msg = err.message || 'Generation failed. Please try again.';
         setError(msg);
+        setOutOfCredits(isOutOfCredits(response.status, err.message));
         toast.error(msg, { id: genToast });
         setLoading(false);
         return;
@@ -736,6 +745,7 @@ export default function Generator() {
               toast.success('1 credit used — content ready!', { id: genToast });
             } else if (parsed.error) {
               setError(parsed.error);
+              setOutOfCredits(isOutOfCredits(undefined, parsed.error));
               toast.error(parsed.error, { id: genToast });
               finished = true;
               setLoading(false);
@@ -773,11 +783,12 @@ export default function Generator() {
     // A tune costs 1 credit (reserved server-side by /tune) — same as a
     // generation. Never tune on an empty balance.
     if (credits !== null && credits < 1) {
+      setOutOfCredits(true);
       toast.error('Not enough credits. Please buy more.');
       return;
     }
     setTuning(action);
-    setError('');
+    setError(''); setOutOfCredits(false);
     const tuneToast = toast.loading('Rewriting...');
     try {
       const res = await fetch(apiUrl('/api/generate/tune'), {
@@ -787,7 +798,7 @@ export default function Generator() {
         body: JSON.stringify({ text: stripMarkers(output), action }),
       });
       const data = await res.json();
-      if (!res.ok) { toast.error(data.message || 'Tune failed', { id: tuneToast }); return; }
+      if (!res.ok) { setOutOfCredits(isOutOfCredits(res.status, data.message)); toast.error(data.message || 'Tune failed', { id: tuneToast }); return; }
       setOutput(data.output);
       setImages([]);
       setImageOptions([]);
@@ -1232,6 +1243,7 @@ export default function Generator() {
               </div>
             </div>
           )}
+          {outOfCredits && <OutOfCreditsCard />}
 
           <motion.button
             type="submit" disabled={loading || !!tuning}
