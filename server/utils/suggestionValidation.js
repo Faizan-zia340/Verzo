@@ -1,15 +1,19 @@
 // Pure helpers for translation suggestions — no DB, no HTTP, so they are
 // unit-testable. Keep this list in sync with the glossary's `languages`
-// (client/src/content/glossary.json) and Generator.jsx LANGUAGES: the 23
-// generation languages plus `urdu`, the blog-post language.
+// (client/src/content/glossary.json) and Generator.jsx LANGUAGES: the 108
+// generation languages.
 export const SUGGESTION_LANGUAGES = [
   'english_us', 'english_uk', 'urdu',
   'roman_urdu_karachi', 'roman_urdu_lahore',
+  'punjabi', 'pashto', 'sindhi',
   'arabic_msa', 'arabic_gulf', 'persian',
   'spanish_latam', 'spanish_spain', 'french', 'german',
   'portuguese_brazil', 'italian', 'dutch', 'russian',
+  'polish', 'ukrainian',
   'hindi', 'chinese_simplified', 'japanese', 'korean',
   'bengali', 'turkish', 'indonesian', 'swahili',
+  'vietnamese', 'thai', 'malay', 'tagalog',
+  'tamil', 'telugu', 'marathi', 'gujarati', 'kannada', 'malayalam', 'odia', 'assamese', 'nepali', 'sinhala', 'khmer', 'lao', 'burmese', 'javanese', 'sundanese', 'cebuano', 'cantonese', 'mongolian', 'tibetan', 'uyghur', 'kazakh', 'uzbek', 'kyrgyz', 'tajik', 'turkmen', 'hebrew', 'kurdish', 'azerbaijani', 'armenian', 'georgian', 'czech', 'slovak', 'hungarian', 'romanian', 'bulgarian', 'greek', 'danish', 'finnish', 'norwegian', 'swedish', 'croatian', 'serbian', 'slovenian', 'lithuanian', 'latvian', 'estonian', 'catalan', 'welsh', 'irish', 'maltese', 'bosnian', 'albanian', 'macedonian', 'belarusian', 'amharic', 'yoruba', 'igbo', 'hausa', 'zulu', 'xhosa', 'somali', 'afrikaans', 'shona', 'quechua', 'guarani', 'haitian_creole', 'maori', 'samoan', 'hawaiian', 'esperanto', 'latin', 'basque', 'icelandic', 'galician', 'luxembourgish',
 ];
 
 // Returns an error message string, or null when the input is valid.

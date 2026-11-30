@@ -21,7 +21,7 @@ const fade = (delay = 0) => ({
 
 const FEATURES = [
   { icon: FiZap, title: 'Streaming AI Generation', desc: 'Watch your content appear word-by-word in real time — with Reality Check scoring on every output.', color: 'text-teak-600 dark:text-teak-400', bg: 'bg-teak-50 dark:bg-ink-raised', border: 'border-teak-100 dark:border-slate-800' },
-  { icon: FiGlobe, title: '24 Languages & Dialects', desc: 'English, Karachi/Lahore Urdu, Gulf Arabic, French, German, Hindi, Chinese, Japanese and many more.', color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50 dark:bg-ink-raised', border: 'border-violet-100 dark:border-slate-800' },
+  { icon: FiGlobe, title: '108 Languages & Dialects', desc: 'English, Karachi/Lahore Urdu, Gulf Arabic, French, German, Hindi, Chinese, Japanese and many more.', color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50 dark:bg-ink-raised', border: 'border-violet-100 dark:border-slate-800' },
   { icon: FiEdit3, title: 'One-Click Tuning', desc: 'Shorten, boost engagement, add professionalism or reduce hype — refine any output for 1 credit.', color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-50 dark:bg-ink-raised', border: 'border-sky-100 dark:border-slate-800' },
   { icon: FiTrendingUp, title: 'SEO Package Built-in', desc: 'Every generation includes a meta title, meta description, and 5 targeted keywords — automatically.', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-ink-raised', border: 'border-emerald-100 dark:border-slate-800' },
   { icon: FiFileText, title: 'PDF Deep Analyzer', desc: 'Upload any PDF — get structured study notes, chapter summaries, and a 10-question test bank instantly.', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-ink-raised', border: 'border-amber-100 dark:border-slate-800' },
@@ -32,7 +32,7 @@ const FEATURES = [
 ];
 
 const STATS = [
-  { value: '24', label: 'Languages' },
+  { value: '108', label: 'Languages' },
   { value: '5', label: 'Content types' },
   { value: String(BLOG_POST_COUNT), label: 'Blog posts' },
   { value: '20', label: 'Free credits' },
@@ -46,7 +46,7 @@ const TRUST = [
 ];
 
 // Hero H1 stays static for SEO; this line rotates through 6 languages
-// (all 24 would take over a minute per cycle) as a live multilingual demo.
+// (all 108 would take over a minute per cycle) as a live multilingual demo.
 const ROTATING_LINES = [
   'Write in English',
   'Roman Urdu mein likhein',
@@ -110,7 +110,7 @@ export default function Home() {
           </motion.h1>
 
           <motion.p {...fade(0.14)} className="text-lg sm:text-xl text-gray-500 dark:text-slate-400 mb-4 max-w-xl mx-auto leading-relaxed">
-            AI-powered blog posts, emails, ads, social content and product descriptions in 24 languages —
+            AI-powered blog posts, emails, ads, social content and product descriptions in 108 languages —
             with built-in SEO, Reality Check scoring, and inline images.
           </motion.p>
 

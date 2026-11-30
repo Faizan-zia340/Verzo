@@ -15,18 +15,20 @@ const valid = {
 };
 
 describe('SUGGESTION_LANGUAGES', () => {
-  it('covers the 24 generation languages (including urdu)', () => {
-    assert.equal(SUGGESTION_LANGUAGES.length, 24);
-    assert.equal(new Set(SUGGESTION_LANGUAGES).size, 24);
+  it('covers the 108 generation languages', () => {
+    assert.equal(SUGGESTION_LANGUAGES.length, 108);
+    assert.equal(new Set(SUGGESTION_LANGUAGES).size, 108);
     for (const key of [
       'english_us', 'english_uk',
-      'roman_urdu_karachi', 'roman_urdu_lahore',
-      'arabic_msa', 'arabic_gulf', 'persian',
-      'spanish_latam', 'spanish_spain', 'french', 'german',
-      'portuguese_brazil', 'italian', 'dutch', 'russian',
-      'hindi', 'chinese_simplified', 'japanese', 'korean',
-      'bengali', 'turkish', 'indonesian', 'swahili',
-      'urdu',
+      'urdu', 'roman_urdu_karachi', 'roman_urdu_lahore', 'punjabi', 'pashto', 'sindhi', 'hindi', 'bengali', 'tamil', 'telugu', 'marathi', 'gujarati', 'kannada', 'malayalam', 'odia', 'assamese', 'nepali', 'sinhala',
+      'vietnamese', 'thai', 'malay', 'tagalog', 'indonesian', 'khmer', 'lao', 'burmese', 'javanese', 'sundanese', 'cebuano',
+      'chinese_simplified', 'japanese', 'korean', 'cantonese', 'mongolian', 'tibetan', 'uyghur',
+      'kazakh', 'uzbek', 'kyrgyz', 'tajik', 'turkmen',
+      'arabic_msa', 'arabic_gulf', 'persian', 'turkish', 'hebrew', 'kurdish', 'azerbaijani', 'armenian', 'georgian',
+      'spanish_spain', 'french', 'german', 'italian', 'dutch', 'russian', 'polish', 'ukrainian', 'czech', 'slovak', 'hungarian', 'romanian', 'bulgarian', 'greek', 'danish', 'finnish', 'norwegian', 'swedish', 'croatian', 'serbian', 'slovenian', 'lithuanian', 'latvian', 'estonian', 'catalan', 'welsh', 'irish', 'maltese', 'bosnian', 'albanian', 'macedonian', 'belarusian', 'esperanto', 'latin', 'basque', 'icelandic', 'galician', 'luxembourgish',
+      'swahili', 'amharic', 'yoruba', 'igbo', 'hausa', 'zulu', 'xhosa', 'somali', 'afrikaans', 'shona',
+      'spanish_latam', 'portuguese_brazil', 'quechua', 'guarani', 'haitian_creole',
+      'maori', 'samoan', 'hawaiian',
     ]) assert.ok(SUGGESTION_LANGUAGES.includes(key), `missing ${key}`);
   });
 });

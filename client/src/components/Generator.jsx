@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCredits } from '../context/CreditContext.js';
 import { apiUrl } from '../services/apiUrl.js';
 import toast from 'react-hot-toast';
 import FontPicker from './FontPicker.jsx';
 import OutOfCreditsCard from './OutOfCreditsCard.jsx';
-import { scriptOf, googleFontsUrl, useContentFont } from '../utils/fonts.js';
+import { scriptOf, googleFontsUrl, useContentFont, fontStack, resolveFont, groupOf, ensureFontLoaded } from '../utils/fonts.js';
 import {
   FiZap, FiCopy, FiDownload, FiCheck, FiHome, FiSmartphone, FiMail,
   FiAlertCircle, FiRefreshCw, FiSliders, FiFileText, FiShare2, FiImage,
   FiMic, FiX, FiBriefcase, FiDatabase,
-  FiVolume2, FiPlay, FiPause, FiSquare,
+  FiVolume2, FiPlay, FiPause, FiSquare, FiChevronDown, FiSearch,
 } from 'react-icons/fi';
 import { FaXTwitter, FaLinkedinIn, FaFacebookF } from 'react-icons/fa6';
 
@@ -117,14 +117,15 @@ const SOCIAL_SUBTYPES = [
 // Speech-recognition locale per output language (Web Speech API).
 const SPEECH_LANG = {
   english_us: 'en-US', english_uk: 'en-GB',
-  roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK', urdu: 'ur-PK',
-  arabic_msa: 'ar-SA', arabic_gulf: 'ar-AE',
-  spanish_latam: 'es-MX', spanish_spain: 'es-ES',
-  french: 'fr-FR', german: 'de-DE', portuguese_brazil: 'pt-BR',
-  italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', hindi: 'hi-IN',
-  chinese_simplified: 'zh-CN', japanese: 'ja-JP', korean: 'ko-KR',
-  bengali: 'bn-BD', turkish: 'tr-TR', indonesian: 'id-ID',
-  persian: 'fa-IR', swahili: 'sw-KE',
+  urdu: 'ur-PK', roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK', punjabi: 'pa-PK', pashto: 'ps-AF', sindhi: 'sd-PK', hindi: 'hi-IN', bengali: 'bn-BD', tamil: 'ta-IN', telugu: 'te-IN', marathi: 'mr-IN', gujarati: 'gu-IN', kannada: 'kn-IN', malayalam: 'ml-IN', nepali: 'ne-NP', sinhala: 'si-LK', assamese: 'as-IN', odia: 'or-IN',
+  vietnamese: 'vi-VN', thai: 'th-TH', malay: 'ms-MY', tagalog: 'fil-PH', indonesian: 'id-ID', khmer: 'km-KH', lao: 'lo-LA', burmese: 'my-MM', javanese: 'jv-ID', sundanese: 'su-ID', cebuano: 'ceb-PH',
+  chinese_simplified: 'zh-CN', japanese: 'ja-JP', korean: 'ko-KR', cantonese: 'yue-Hant-HK', mongolian: 'mn-MN', tibetan: 'bo-CN', uyghur: 'ug-CN',
+  kazakh: 'kk-KZ', uzbek: 'uz-UZ', kyrgyz: 'ky-KG', tajik: 'tg-TJ', turkmen: 'tk-TM',
+  arabic_msa: 'ar-SA', arabic_gulf: 'ar-AE', persian: 'fa-IR', turkish: 'tr-TR', hebrew: 'he-IL', kurdish: 'ku-TR', azerbaijani: 'az-AZ', armenian: 'hy-AM', georgian: 'ka-GE',
+  spanish_spain: 'es-ES', french: 'fr-FR', german: 'de-DE', italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', polish: 'pl-PL', ukrainian: 'uk-UA', czech: 'cs-CZ', slovak: 'sk-SK', hungarian: 'hu-HU', romanian: 'ro-RO', bulgarian: 'bg-BG', greek: 'el-GR', danish: 'da-DK', finnish: 'fi-FI', norwegian: 'nb-NO', swedish: 'sv-SE', croatian: 'hr-HR', serbian: 'sr-RS', slovenian: 'sl-SI', lithuanian: 'lt-LT', latvian: 'lv-LV', estonian: 'et-EE', catalan: 'ca-ES', welsh: 'cy-GB', irish: 'ga-IE', maltese: 'mt-MT', bosnian: 'bs-BA', albanian: 'sq-AL', macedonian: 'mk-MK', belarusian: 'be-BY', esperanto: 'eo', latin: 'la', basque: 'eu-ES', icelandic: 'is-IS', galician: 'gl-ES', luxembourgish: 'lb-LU',
+  swahili: 'sw-KE', amharic: 'am-ET', yoruba: 'yo-NG', igbo: 'ig-NG', hausa: 'ha-NG', zulu: 'zu-ZA', xhosa: 'xh-ZA', somali: 'so-SO', afrikaans: 'af-ZA', shona: 'sn-ZW',
+  spanish_latam: 'es-MX', portuguese_brazil: 'pt-BR', quechua: 'qu-PE', guarani: 'gn-PY', haitian_creole: 'ht-HT',
+  maori: 'mi-NZ', samoan: 'sm-WS', hawaiian: 'haw-US',
 };
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const SITE_URL = 'https://verzo-ecru.vercel.app';
@@ -141,37 +142,129 @@ const LANGUAGES = [
     { value: 'english_us', label: '🇺🇸 English (US)' },
     { value: 'english_uk', label: '🇬🇧 English (UK)' },
   ]},
-  { group: 'Urdu', options: [
+  { group: 'South Asian', options: [
     { value: 'urdu', label: '🇵🇰 Urdu (اردو)' },
     { value: 'roman_urdu_karachi', label: '🇵🇰 Roman Urdu (Karachi)' },
     { value: 'roman_urdu_lahore', label: '🇵🇰 Roman Urdu (Lahore)' },
-  ]},
-  { group: 'Arabic', options: [
-    { value: 'arabic_msa', label: '🌍 Arabic (Modern Standard)' },
-    { value: 'arabic_gulf', label: '🇦🇪 Arabic (Gulf)' },
-  ]},
-  { group: 'European', options: [
-    { value: 'spanish_latam', label: '🇲🇽 Spanish (Latin America)' },
-    { value: 'spanish_spain', label: '🇪🇸 Spanish (Spain)' },
-    { value: 'french', label: '🇫🇷 French' },
-    { value: 'german', label: '🇩🇪 German' },
-    { value: 'portuguese_brazil', label: '🇧🇷 Portuguese (Brazil)' },
-    { value: 'italian', label: '🇮🇹 Italian' },
-    { value: 'dutch', label: '🇳🇱 Dutch' },
-    { value: 'russian', label: '🇷🇺 Russian' },
-  ]},
-  { group: 'Asian', options: [
+    { value: 'punjabi', label: '🇵🇰 Punjabi (پنجابی)' },
+    { value: 'pashto', label: '🇵🇰 Pashto (پښتو)' },
+    { value: 'sindhi', label: '🇵🇰 Sindhi (سنڌي)' },
     { value: 'hindi', label: '🇮🇳 Hindi' },
+    { value: 'bengali', label: '🇧🇩 Bengali' },
+    { value: 'tamil', label: '🇮🇳 Tamil (தமிழ்)' },
+    { value: 'telugu', label: '🇮🇳 Telugu (తెలుగు)' },
+    { value: 'marathi', label: '🇮🇳 Marathi (मराठी)' },
+    { value: 'gujarati', label: '🇮🇳 Gujarati (ગુજરાતી)' },
+    { value: 'kannada', label: '🇮🇳 Kannada (ಕನ್ನಡ)' },
+    { value: 'malayalam', label: '🇮🇳 Malayalam (മലയാളം)' },
+    { value: 'odia', label: '🇮🇳 Odia (ଓଡ଼ିଆ)' },
+    { value: 'assamese', label: '🇮🇳 Assamese (অসমীয়া)' },
+    { value: 'nepali', label: '🇳🇵 Nepali (नेपाली)' },
+    { value: 'sinhala', label: '🇱🇰 Sinhala (සිංහල)' },
+  ]},
+  { group: 'Southeast Asian', options: [
+    { value: 'vietnamese', label: '🇻🇳 Vietnamese' },
+    { value: 'thai', label: '🇹🇭 Thai (ไทย)' },
+    { value: 'malay', label: '🇲🇾 Malay' },
+    { value: 'tagalog', label: '🇵🇭 Tagalog' },
+    { value: 'indonesian', label: '🇮🇩 Indonesian' },
+    { value: 'khmer', label: '🇰🇭 Khmer (ខ្មែរ)' },
+    { value: 'lao', label: '🇱🇦 Lao (ລາວ)' },
+    { value: 'burmese', label: '🇲🇲 Burmese (မြန်မာ)' },
+    { value: 'javanese', label: '🇮🇩 Javanese' },
+    { value: 'sundanese', label: '🇮🇩 Sundanese' },
+    { value: 'cebuano', label: '🇵🇭 Cebuano' },
+  ]},
+  { group: 'East Asian', options: [
     { value: 'chinese_simplified', label: '🇨🇳 Chinese (Simplified)' },
     { value: 'japanese', label: '🇯🇵 Japanese' },
     { value: 'korean', label: '🇰🇷 Korean' },
-    { value: 'bengali', label: '🇧🇩 Bengali' },
-    { value: 'turkish', label: '🇹🇷 Turkish' },
-    { value: 'indonesian', label: '🇮🇩 Indonesian' },
-    { value: 'persian', label: '🇮🇷 Persian (Farsi)' },
+    { value: 'cantonese', label: '🇭🇰 Cantonese (廣東話)' },
+    { value: 'mongolian', label: '🇲🇳 Mongolian (Монгол)' },
+    { value: 'tibetan', label: '🌍 Tibetan (བོད་སྐད་)' },
+    { value: 'uyghur', label: '🌍 Uyghur (ئۇيغۇرچە)' },
   ]},
-  { group: 'Other', options: [
+  { group: 'Central Asian', options: [
+    { value: 'kazakh', label: '🇰🇿 Kazakh' },
+    { value: 'uzbek', label: '🇺🇿 Uzbek' },
+    { value: 'kyrgyz', label: '🇰🇬 Kyrgyz' },
+    { value: 'tajik', label: '🇹🇯 Tajik' },
+    { value: 'turkmen', label: '🇹🇲 Turkmen' },
+  ]},
+  { group: 'Middle Eastern', options: [
+    { value: 'arabic_msa', label: '🌍 Arabic (Modern Standard)' },
+    { value: 'arabic_gulf', label: '🇦🇪 Arabic (Gulf)' },
+    { value: 'persian', label: '🇮🇷 Persian (Farsi)' },
+    { value: 'turkish', label: '🇹🇷 Turkish' },
+    { value: 'hebrew', label: '🇮🇱 Hebrew (עברית)' },
+    { value: 'kurdish', label: '🌍 Kurdish (کوردی)' },
+    { value: 'azerbaijani', label: '🇦🇿 Azerbaijani' },
+    { value: 'armenian', label: '🇦🇲 Armenian (հայերեն)' },
+    { value: 'georgian', label: '🇬🇪 Georgian (ქართული)' },
+  ]},
+  { group: 'European', options: [
+    { value: 'spanish_spain', label: '🇪🇸 Spanish (Spain)' },
+    { value: 'french', label: '🇫🇷 French' },
+    { value: 'german', label: '🇩🇪 German' },
+    { value: 'italian', label: '🇮🇹 Italian' },
+    { value: 'dutch', label: '🇳🇱 Dutch' },
+    { value: 'russian', label: '🇷🇺 Russian' },
+    { value: 'polish', label: '🇵🇱 Polish' },
+    { value: 'ukrainian', label: '🇺🇦 Ukrainian' },
+    { value: 'czech', label: '🇨🇿 Czech' },
+    { value: 'slovak', label: '🇸🇰 Slovak' },
+    { value: 'hungarian', label: '🇭🇺 Hungarian' },
+    { value: 'romanian', label: '🇷🇴 Romanian' },
+    { value: 'bulgarian', label: '🇧🇬 Bulgarian (български)' },
+    { value: 'greek', label: '🇬🇷 Greek (Ελληνικά)' },
+    { value: 'danish', label: '🇩🇰 Danish' },
+    { value: 'finnish', label: '🇫🇮 Finnish' },
+    { value: 'norwegian', label: '🇳🇴 Norwegian' },
+    { value: 'swedish', label: '🇸🇪 Swedish' },
+    { value: 'croatian', label: '🇭🇷 Croatian' },
+    { value: 'serbian', label: '🇷🇸 Serbian (српски)' },
+    { value: 'slovenian', label: '🇸🇮 Slovenian' },
+    { value: 'lithuanian', label: '🇱🇹 Lithuanian' },
+    { value: 'latvian', label: '🇱🇻 Latvian' },
+    { value: 'estonian', label: '🇪🇪 Estonian' },
+    { value: 'catalan', label: '🇪🇸 Catalan' },
+    { value: 'welsh', label: '🇬🇧 Welsh (Cymraeg)' },
+    { value: 'irish', label: '🇮🇪 Irish (Gaeilge)' },
+    { value: 'maltese', label: '🇲🇹 Maltese' },
+    { value: 'bosnian', label: '🇧🇦 Bosnian' },
+    { value: 'albanian', label: '🇦🇱 Albanian' },
+    { value: 'macedonian', label: '🇲🇰 Macedonian (македонски)' },
+    { value: 'belarusian', label: '🇧🇾 Belarusian (беларуская)' },
+    { value: 'esperanto', label: '🌍 Esperanto' },
+    { value: 'latin', label: '🏛️ Latin (lingua Latina)' },
+    { value: 'basque', label: '🇪🇸 Basque (euskara)' },
+    { value: 'icelandic', label: '🇮🇸 Icelandic (íslenska)' },
+    { value: 'galician', label: '🇪🇸 Galician (galego)' },
+    { value: 'luxembourgish', label: '🇱🇺 Luxembourgish (Lëtzebuergesch)' },
+  ]},
+  { group: 'African', options: [
     { value: 'swahili', label: '🌍 Swahili' },
+    { value: 'amharic', label: '🇪🇹 Amharic (አማርኛ)' },
+    { value: 'yoruba', label: '🇳🇬 Yoruba' },
+    { value: 'igbo', label: '🇳🇬 Igbo' },
+    { value: 'hausa', label: '🇳🇬 Hausa' },
+    { value: 'zulu', label: '🇿🇦 Zulu' },
+    { value: 'xhosa', label: '🇿🇦 Xhosa' },
+    { value: 'somali', label: '🇸🇴 Somali' },
+    { value: 'afrikaans', label: '🇿🇦 Afrikaans' },
+    { value: 'shona', label: '🇿🇼 Shona' },
+  ]},
+  { group: 'American', options: [
+    { value: 'spanish_latam', label: '🇲🇽 Spanish (Latin America)' },
+    { value: 'portuguese_brazil', label: '🇧🇷 Portuguese (Brazil)' },
+    { value: 'quechua', label: '🇵🇪 Quechua' },
+    { value: 'guarani', label: '🇵🇾 Guarani' },
+    { value: 'haitian_creole', label: '🇭🇹 Haitian Creole' },
+  ]},
+  { group: 'Oceanian', options: [
+    { value: 'maori', label: '🇳🇿 Maori' },
+    { value: 'samoan', label: '🇼🇸 Samoan' },
+    { value: 'hawaiian', label: '🇺🇸 Hawaiian (ʻŌlelo Hawaiʻi)' },
   ]},
 ];
 
@@ -344,6 +437,114 @@ const hasInlineImages = (text) => /\[IMAGE:\d+\]/.test(text);
 
 // HTTP 402 from reserveCredit — the server's exact message is 'Insufficient credits'.
 const isOutOfCredits = (status, message) => status === 402 || message === 'Insufficient credits';
+
+// Custom language dropdown: a native <select> ignores per-option fonts, so
+// each language renders in its own script font here (fonts.js mappings
+// only — no invented fonts). Same region groups/order as LANGUAGES; search
+// matches the English name and the native-script name.
+// Exported (no other use in the app) so it can be rendered in a scratch check.
+export function LanguageDropdown({ value, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const boxRef = useRef(null);
+  const listRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  const flat = useMemo(
+    () => LANGUAGES.flatMap(({ group, options }) => options.map((o) => ({ ...o, group }))),
+    []
+  );
+  const selected = flat.find((o) => o.value === value) || flat[0];
+  const q = query.trim().toLowerCase();
+  const shown = useMemo(
+    () => (q
+      ? LANGUAGES.map(({ group, options }) => ({ group, options: options.filter((o) => o.label.toLowerCase().includes(q) || o.value.replace(/_/g, ' ').includes(q)) })).filter((g) => g.options.length)
+      : LANGUAGES),
+    [q]
+  );
+  const shownFlat = useMemo(() => shown.flatMap((g) => g.options), [shown]);
+  const indexOf = useMemo(() => new Map(shownFlat.map((o, i) => [o.value, i])), [shownFlat]);
+
+  const styleFor = (v) => {
+    const s = scriptOf(v);
+    const g = groupOf(s);
+    return { fontFamily: fontStack(s, resolveFont(s)), direction: g.rtl ? 'rtl' : 'ltr', lineHeight: g.rtl ? 2 : undefined, textAlign: g.rtl ? 'right' : 'left' };
+  };
+
+  // The selected language's own font on the button.
+  useEffect(() => { ensureFontLoaded(resolveFont(scriptOf(value))); }, [value]);
+  // Every visible script's font while the list is open; system fallbacks
+  // cover the rest until the webfont arrives.
+  useEffect(() => {
+    if (!open) return;
+    [...new Set(shownFlat.map((o) => scriptOf(o.value)))].forEach((s) => ensureFontLoaded(resolveFont(s)));
+  }, [open, shownFlat]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open ]);
+  useEffect(() => {
+    if (!open || active < 0) return;
+    const el = listRef.current?.querySelector(`[data-opt="${shownFlat[active]?.value}"]`);
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+  }, [active, open, shownFlat]);
+
+  const pick = (v) => { onSelect(v); setOpen(false); setQuery(''); setActive(-1); };
+  const onListKey = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, shownFlat.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === 'Enter') { e.preventDefault(); const t = shownFlat[active >= 0 ? active : 0]; if (t) pick(t.value); }
+    else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); buttonRef.current?.focus(); }
+  };
+
+  return (
+    <div ref={boxRef} className="relative">
+      <button
+        ref={buttonRef} type="button" aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true); } }}
+        className={`${selectClass} flex items-center justify-between gap-2 text-left`}
+      >
+        <span className="min-w-0 flex-1 truncate" style={styleFor(value)}>{selected.label}</span>
+        <FiChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-slate-800 dark:bg-ink-card">
+          <div className="flex items-center gap-2 border-b border-gray-100 p-2 dark:border-slate-800">
+            <FiSearch size={15} className="shrink-0 text-gray-400" />
+            <input
+              autoFocus value={query} aria-label="Search languages" placeholder="Search languages…"
+              onChange={(e) => { setQuery(e.target.value); setActive(-1); }} onKeyDown={onListKey}
+              className="w-full bg-transparent text-sm text-gray-800 focus:outline-none placeholder-gray-400 dark:text-slate-100 dark:placeholder-slate-500"
+            />
+          </div>
+          <div ref={listRef} role="listbox" aria-label="Language" className="max-h-80 overflow-y-auto py-1">
+            {!shownFlat.length && <div className="px-3 py-2 text-sm text-gray-400 dark:text-slate-500">No languages match “{query}”.</div>}
+            {shown.map(({ group, options }) => (
+              <div key={group}>
+                <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">{group}</div>
+                {options.map((o) => (
+                  <button
+                    key={o.value} type="button" role="option" aria-selected={o.value === value} data-opt={o.value}
+                    onClick={() => pick(o.value)}
+                    onMouseEnter={() => setActive(indexOf.get(o.value))}
+                    className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm ${o.value === value ? 'bg-teak-50 text-teak-700 dark:bg-teak-900/30 dark:text-teak-200' : 'text-gray-800 dark:text-slate-100'} ${indexOf.get(o.value) === active ? 'bg-gray-100 dark:bg-slate-800' : ''}`}
+                  >
+                    <span className="min-w-0 flex-1 truncate" style={styleFor(o.value)}>{o.label}</span>
+                    {o.value === value && <FiCheck size={15} className="shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Generator() {
   const { deductCredit, fetchCredits, credits } = useCredits();
@@ -1076,16 +1277,11 @@ export default function Generator() {
             <div className="text-xs text-gray-400 dark:text-slate-500 mt-1">{(form.writingSample || '').length} / 1500 characters</div>
           </div>
 
-          {/* Row 2: Language (grouped) */}
+          {/* Row 2: Language (grouped) — custom dropdown so each option
+              renders in its own script font (a native select cannot). */}
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(23 options)</span></label>
-            <select name="language" value={form.language} onChange={handleChange} className={selectClass}>
-              {LANGUAGES.map(({ group, options }) => (
-                <optgroup key={group} label={group}>
-                  {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
+            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(108 options)</span></label>
+            <LanguageDropdown value={form.language} onSelect={(v) => handleChange({ target: { name: 'language', value: v } })} />
           </div>
 
           {/* Category / style — email categories and social captions */}
