@@ -174,7 +174,7 @@ export default function Pricing() {
         )}
 
         <p className="text-center text-xs text-gray-400 dark:text-slate-500 mt-10">
-          Payments are processed securely by Stripe. Credits never expire.
+          Payments are processed securely. Credits never expire.
         </p>
       </div>
     </div>

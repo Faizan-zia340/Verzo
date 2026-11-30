@@ -186,6 +186,9 @@ export default function Login() {
                     ? 'The server is reconnecting to the database. Please wait a moment and try again.'
                     : error}
                 </p>
+                <p className="mt-2 text-xs">
+                  <Link to="/register" className="underline font-semibold">Create account</Link>
+                </p>
               </div>
             </div>
           )}
