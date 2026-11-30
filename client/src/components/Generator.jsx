@@ -576,6 +576,7 @@ export default function Generator() {
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const recognitionRef = useRef(null);
+  const wantListeningRef = useRef(false);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
   // PDF attach: pages are rendered to images in the browser (pdf.js, loaded
@@ -623,7 +624,7 @@ export default function Generator() {
     const rec = new SR();
     rec.lang = SPEECH_LANG[form.language] || 'en-US';
     rec.interimResults = true;
-    rec.continuous = false;
+    rec.continuous = true;
     rec.onresult = (e) => {
       let finalTxt = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -633,22 +634,31 @@ export default function Generator() {
         setForm((prev) => ({ ...prev, prompt: (prev.prompt ? `${prev.prompt} ` : '') + finalTxt.trim() }));
       }
     };
-    rec.onend = () => setListening(false);
+    // Continuous mode: Chrome ends the session on a pause (onend) or a
+    // no-speech error — restart while the mic is still wanted so long
+    // prompts are not cut off. stopVoice() clears the flag first.
+    rec.onend = () => {
+      if (wantListeningRef.current) { try { rec.start(); } catch { setListening(false); } }
+      else setListening(false);
+    };
     rec.onerror = (e) => {
+      if (e.error === 'aborted' || e.error === 'no-speech') return; // onend restarts
+      wantListeningRef.current = false;
       setListening(false);
-      if (e.error !== 'aborted' && e.error !== 'no-speech') {
-        toast.error('Voice input failed. Please try again.');
-      }
+      toast.error('Voice input failed. Please try again.');
     };
     recognitionRef.current = rec;
+    wantListeningRef.current = true;
     try {
       rec.start();
       setListening(true);
     } catch {
+      wantListeningRef.current = false;
       toast.error('Voice input could not start. Please try again.');
     }
   };
   const stopVoice = () => {
+    wantListeningRef.current = false;
     try { recognitionRef.current?.stop(); } catch {}
     setListening(false);
   };
