@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCredits } from '../context/CreditContext.js';
 import { apiUrl } from '../services/apiUrl.js';
 import toast from 'react-hot-toast';
 import FontPicker from './FontPicker.jsx';
 import OutOfCreditsCard from './OutOfCreditsCard.jsx';
-import { scriptOf, googleFontsUrl, useContentFont } from '../utils/fonts.js';
+import { scriptOf, googleFontsUrl, useContentFont, fontStack, resolveFont, groupOf, ensureFontLoaded } from '../utils/fonts.js';
 import {
   FiZap, FiCopy, FiDownload, FiCheck, FiHome, FiSmartphone, FiMail,
   FiAlertCircle, FiRefreshCw, FiSliders, FiFileText, FiShare2, FiImage,
   FiMic, FiX, FiBriefcase, FiDatabase,
-  FiVolume2, FiPlay, FiPause, FiSquare,
+  FiVolume2, FiPlay, FiPause, FiSquare, FiChevronDown, FiSearch,
 } from 'react-icons/fi';
 import { FaXTwitter, FaLinkedinIn, FaFacebookF } from 'react-icons/fa6';
 
@@ -437,6 +437,114 @@ const hasInlineImages = (text) => /\[IMAGE:\d+\]/.test(text);
 
 // HTTP 402 from reserveCredit — the server's exact message is 'Insufficient credits'.
 const isOutOfCredits = (status, message) => status === 402 || message === 'Insufficient credits';
+
+// Custom language dropdown: a native <select> ignores per-option fonts, so
+// each language renders in its own script font here (fonts.js mappings
+// only — no invented fonts). Same region groups/order as LANGUAGES; search
+// matches the English name and the native-script name.
+// Exported (no other use in the app) so it can be rendered in a scratch check.
+export function LanguageDropdown({ value, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const boxRef = useRef(null);
+  const listRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  const flat = useMemo(
+    () => LANGUAGES.flatMap(({ group, options }) => options.map((o) => ({ ...o, group }))),
+    []
+  );
+  const selected = flat.find((o) => o.value === value) || flat[0];
+  const q = query.trim().toLowerCase();
+  const shown = useMemo(
+    () => (q
+      ? LANGUAGES.map(({ group, options }) => ({ group, options: options.filter((o) => o.label.toLowerCase().includes(q) || o.value.replace(/_/g, ' ').includes(q)) })).filter((g) => g.options.length)
+      : LANGUAGES),
+    [q]
+  );
+  const shownFlat = useMemo(() => shown.flatMap((g) => g.options), [shown]);
+  const indexOf = useMemo(() => new Map(shownFlat.map((o, i) => [o.value, i])), [shownFlat]);
+
+  const styleFor = (v) => {
+    const s = scriptOf(v);
+    const g = groupOf(s);
+    return { fontFamily: fontStack(s, resolveFont(s)), direction: g.rtl ? 'rtl' : 'ltr', lineHeight: g.rtl ? 2 : undefined, textAlign: g.rtl ? 'right' : 'left' };
+  };
+
+  // The selected language's own font on the button.
+  useEffect(() => { ensureFontLoaded(resolveFont(scriptOf(value))); }, [value]);
+  // Every visible script's font while the list is open; system fallbacks
+  // cover the rest until the webfont arrives.
+  useEffect(() => {
+    if (!open) return;
+    [...new Set(shownFlat.map((o) => scriptOf(o.value)))].forEach((s) => ensureFontLoaded(resolveFont(s)));
+  }, [open, shownFlat]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open ]);
+  useEffect(() => {
+    if (!open || active < 0) return;
+    const el = listRef.current?.querySelector(`[data-opt="${shownFlat[active]?.value}"]`);
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+  }, [active, open, shownFlat]);
+
+  const pick = (v) => { onSelect(v); setOpen(false); setQuery(''); setActive(-1); };
+  const onListKey = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, shownFlat.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === 'Enter') { e.preventDefault(); const t = shownFlat[active >= 0 ? active : 0]; if (t) pick(t.value); }
+    else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); buttonRef.current?.focus(); }
+  };
+
+  return (
+    <div ref={boxRef} className="relative">
+      <button
+        ref={buttonRef} type="button" aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true); } }}
+        className={`${selectClass} flex items-center justify-between gap-2 text-left`}
+      >
+        <span className="min-w-0 flex-1 truncate" style={styleFor(value)}>{selected.label}</span>
+        <FiChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-slate-800 dark:bg-ink-card">
+          <div className="flex items-center gap-2 border-b border-gray-100 p-2 dark:border-slate-800">
+            <FiSearch size={15} className="shrink-0 text-gray-400" />
+            <input
+              autoFocus value={query} aria-label="Search languages" placeholder="Search languages…"
+              onChange={(e) => { setQuery(e.target.value); setActive(-1); }} onKeyDown={onListKey}
+              className="w-full bg-transparent text-sm text-gray-800 focus:outline-none placeholder-gray-400 dark:text-slate-100 dark:placeholder-slate-500"
+            />
+          </div>
+          <div ref={listRef} role="listbox" aria-label="Language" className="max-h-80 overflow-y-auto py-1">
+            {!shownFlat.length && <div className="px-3 py-2 text-sm text-gray-400 dark:text-slate-500">No languages match “{query}”.</div>}
+            {shown.map(({ group, options }) => (
+              <div key={group}>
+                <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">{group}</div>
+                {options.map((o) => (
+                  <button
+                    key={o.value} type="button" role="option" aria-selected={o.value === value} data-opt={o.value}
+                    onClick={() => pick(o.value)}
+                    onMouseEnter={() => setActive(indexOf.get(o.value))}
+                    className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm ${o.value === value ? 'bg-teak-50 text-teak-700 dark:bg-teak-900/30 dark:text-teak-200' : 'text-gray-800 dark:text-slate-100'} ${indexOf.get(o.value) === active ? 'bg-gray-100 dark:bg-slate-800' : ''}`}
+                  >
+                    <span className="min-w-0 flex-1 truncate" style={styleFor(o.value)}>{o.label}</span>
+                    {o.value === value && <FiCheck size={15} className="shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Generator() {
   const { deductCredit, fetchCredits, credits } = useCredits();
@@ -1169,16 +1277,11 @@ export default function Generator() {
             <div className="text-xs text-gray-400 dark:text-slate-500 mt-1">{(form.writingSample || '').length} / 1500 characters</div>
           </div>
 
-          {/* Row 2: Language (grouped) */}
+          {/* Row 2: Language (grouped) — custom dropdown so each option
+              renders in its own script font (a native select cannot). */}
           <div>
             <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(108 options)</span></label>
-            <select name="language" value={form.language} onChange={handleChange} className={selectClass}>
-              {LANGUAGES.map(({ group, options }) => (
-                <optgroup key={group} label={group}>
-                  {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
+            <LanguageDropdown value={form.language} onSelect={(v) => handleChange({ target: { name: 'language', value: v } })} />
           </div>
 
           {/* Category / style — email categories and social captions */}
