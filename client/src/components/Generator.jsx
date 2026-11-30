@@ -74,23 +74,23 @@ const PURPOSE_FIELDS = {
   'cold-outreach': ['company', 'senderName', 'audience', 'applyLink', 'contact'],
   'follow-up': ['company', 'senderName', 'contact'],
   'job-posting': ['company', 'role', 'location', 'senderName', 'applyLink', 'contact'],
-  complaint: ['company', 'senderName', 'topic', 'contact'],
-  apology: ['company', 'senderName', 'topic'],
+  complaint: ['company', 'senderName', 'keywords', 'contact'],
+  apology: ['company', 'senderName', 'keywords'],
   'payment-reminder': ['company', 'senderName', 'deadline', 'contact'],
-  newsletter: ['topic', 'audience', 'senderName'],
-  announcement: ['topic', 'audience', 'company'],
-  'thank-you': ['senderName', 'recipient', 'topic'],
-  'meeting-request': ['senderName', 'recipient', 'topic', 'contact'],
-  'how-to': ['topic', 'audience'],
-  listicle: ['topic', 'audience'],
-  opinion: ['topic', 'audience'],
-  'case-study': ['topic', 'audience', 'company'],
-  'seo-article': ['topic', 'audience'],
-  linkedin: ['topic', 'audience'],
-  'x-twitter': ['topic', 'audience'],
-  'instagram-caption': ['topic', 'audience', 'product'],
-  facebook: ['topic', 'audience'],
-  'whatsapp-broadcast': ['topic', 'audience', 'contact'],
+  newsletter: ['keywords', 'audience', 'senderName'],
+  announcement: ['keywords', 'audience', 'company'],
+  'thank-you': ['senderName', 'recipient', 'keywords'],
+  'meeting-request': ['senderName', 'recipient', 'keywords', 'contact'],
+  'how-to': ['keywords', 'audience'],
+  listicle: ['keywords', 'audience'],
+  opinion: ['keywords', 'audience'],
+  'case-study': ['keywords', 'audience', 'company'],
+  'seo-article': ['keywords', 'audience'],
+  linkedin: ['keywords', 'audience'],
+  'x-twitter': ['keywords', 'audience'],
+  'instagram-caption': ['keywords', 'audience', 'product'],
+  facebook: ['keywords', 'audience'],
+  'whatsapp-broadcast': ['keywords', 'audience', 'contact'],
   'google-search': ['product', 'audience', 'cta'],
   'facebook-instagram': ['product', 'audience', 'cta'],
   'product-launch': ['product', 'audience', 'cta'],
@@ -277,7 +277,7 @@ const TEMPLATES = [
     form: {
       type: 'blog', tone: 'professional', length: 'medium', language: 'english_us', format: 'headings',
       prompt: 'Write a compelling blog post about why now is a good time to invest in real estate. Include 3 bullet points on market trends, mention rising demand in suburban areas, and end with a strong call to action encouraging first-time investors to act now.',
-      topic: 'Real estate investing', audience: 'First-time investors',
+      keywords: 'real estate investing, first-time buyers, Karachi', audience: 'First-time investors',
     },
   },
   {
@@ -288,7 +288,7 @@ const TEMPLATES = [
     form: {
       type: 'social', tone: 'friendly', length: 'short', language: 'english_us', format: 'paragraphs',
       prompt: 'Create a high-engagement Instagram caption for a motivational business post. Use 2-3 relevant emojis, write a hook in the first line, and end with a question to drive comments. Target audience: entrepreneurs aged 25-40.',
-      topic: 'Motivational business post', audience: 'Entrepreneurs aged 25-40',
+      keywords: 'motivation, entrepreneurship, small business', audience: 'Entrepreneurs aged 25-40',
     },
   },
   {
@@ -328,15 +328,15 @@ const TEMPLATES = [
 // server/utils/validators.js. The server is the authority: it returns 400
 // naming any missing field, and no AI call or credit is used. For email,
 // an apply link OR a contact is enough (one of the two must be filled).
-// Topic is optional everywhere (flagged below): the prompt already states
-// the topic, so the field stays visible but never blocks Generate.
+// Keywords is optional everywhere (flagged below): the prompt already states
+// the topic, so the field only steers wording and SEO — it never blocks Generate.
 const REQUIRED_FIELDS = {
   blog: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Why now is a good time to invest in real estate', optional: true },
+    { name: 'keywords', label: 'Keywords', placeholder: 'e.g. real estate investing, first-time buyers, Karachi', optional: true },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. First-time investors' },
   ],
   social: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Launch of our new summer collection', optional: true },
+    { name: 'keywords', label: 'Keywords', placeholder: 'e.g. summer collection launch, linen shirts, Eid sale', optional: true },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. Entrepreneurs aged 25-40' },
   ],
   email: [
@@ -368,7 +368,7 @@ const REQUIRED_FIELDS = {
     { name: 'skills', label: 'Key skills', placeholder: 'e.g. React, TypeScript, accessibility' },
   ],
   linkedin: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Lessons from launching my first product', optional: true },
+    { name: 'keywords', label: 'Keywords', placeholder: 'e.g. launching my first product, bootstrapping, SaaS', optional: true },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. Founders and product managers' },
   ],
 };
@@ -392,7 +392,7 @@ const fieldsForForm = (form) => {
 };
 
 const DETAILS_DEFAULTS = {
-  topic: '', audience: '', company: '', role: '', location: '',
+  keywords: '', audience: '', company: '', role: '', location: '',
   senderName: '', applyLink: '', contact: '', product: '', cta: '',
   recipient: '', deadline: '', purpose: '', readingLevel: 'standard', writingSample: '', skills: '',
 };
@@ -1417,7 +1417,7 @@ export default function Generator() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {fieldsForForm(form).map((field) => (
-                <div key={field.name} className={(field.name === 'topic' || field.name === 'audience') ? 'md:col-span-2' : undefined}>
+                <div key={field.name} className={(field.name === 'keywords' || field.name === 'audience') ? 'md:col-span-2' : undefined}>
                   <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
                     {field.label} {field.optional ? <span className="text-gray-400 dark:text-slate-500 font-normal">(optional)</span> : <span className="text-red-500">*</span>}
                   </label>

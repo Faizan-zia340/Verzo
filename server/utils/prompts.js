@@ -285,7 +285,7 @@ const READING_LEVEL_GUIDANCE = {
 };
 
 const DETAILS_LABELS = {
-  topic: 'Topic',
+  keywords: 'Keywords',
   audience: 'Audience',
   company: 'Company',
   role: 'Role',

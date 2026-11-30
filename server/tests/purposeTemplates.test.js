@@ -43,7 +43,7 @@ test('contentTypes: getPurpose returns null for unknown purpose', () => {
   assert.equal(getPurpose('email', 'nope'), null);
   assert.equal(getPurpose('nope', 'cold-outreach'), null);
   assert.equal(getPurpose('email', 'cold-outreach').label, 'Cold outreach');
-  assert.deepEqual(getPurposeFields('email', 'thank-you').map((f) => f.key), ['senderName', 'recipient']); // topic is optional now
+  assert.deepEqual(getPurposeFields('email', 'thank-you').map((f) => f.key), ['senderName', 'recipient']); // keywords is optional now
 });
 
 test('contentTypes: cold-outreach structure falls back to "Hi there" without a name', () => {
@@ -54,9 +54,9 @@ test('contentTypes: cold-outreach structure falls back to "Hi there" without a n
 test('validators: purpose required fields are enforced', () => {
   const missing = missingRequiredFields('email', { company: 'Acme', senderName: 'Faizan' }, 'job-posting');
   assert.deepEqual(missing.sort(), ['Apply link or contact', 'Location', 'Role'].sort());
-  assert.deepEqual(missingRequiredFields('email', { senderName: 'Faizan', topic: 'Late delivery' }, 'thank-you'), ['Recipient']);
+  assert.deepEqual(missingRequiredFields('email', { senderName: 'Faizan', keywords: 'late delivery' }, 'thank-you'), ['Recipient']);
   assert.deepEqual(
-    missingRequiredFields('email', { senderName: 'Faizan', recipient: 'Sara', topic: 'Thanks' }, 'thank-you'),
+    missingRequiredFields('email', { senderName: 'Faizan', recipient: 'Sara', keywords: 'thanks' }, 'thank-you'),
     []
   );
 });
@@ -65,7 +65,7 @@ test('validators: no purpose falls back to per-type required fields', () => {
   assert.deepEqual(missingRequiredFields('email', { company: 'Acme' }), [
     'Role', 'Location', 'Sender name', 'Apply link or contact',
   ]);
-  assert.deepEqual(missingRequiredFields('blog', { topic: 'X' }), ['Audience']);
+  assert.deepEqual(missingRequiredFields('blog', { keywords: 'X' }), ['Audience']);
 });
 
 test('validators: generateSchema accepts a full purpose body, rejects a missing one', () => {
@@ -78,7 +78,7 @@ test('validators: generateSchema accepts a full purpose body, rejects a missing 
 
   const bad = generateSchema.validate({
     type: 'email', prompt: 'Write a thank-you note to a client.',
-    purpose: 'thank-you', senderName: 'Faizan', topic: 'Help with launch',
+    purpose: 'thank-you', senderName: 'Faizan', keywords: 'help, launch',
   });
   assert.ok(bad.error, 'missing recipient must fail validation');
   assert.match(bad.error.details[0].message, /Recipient/);
@@ -87,7 +87,7 @@ test('validators: generateSchema accepts a full purpose body, rejects a missing 
 test('validators: writingSample over 1500 chars is rejected', () => {
   const { error } = generateSchema.validate({
     type: 'blog', prompt: 'Write a how-to about sourdough for beginners.',
-    topic: 'Sourdough', audience: 'Beginners', writingSample: 'x'.repeat(1501),
+    keywords: 'sourdough, baking', audience: 'Beginners', writingSample: 'x'.repeat(1501),
   });
   assert.ok(error);
 });
