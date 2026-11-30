@@ -114,17 +114,20 @@ function DeleteUserModal({ user, deleting, error, onClose, onConfirm }) {
 }
 
 // ── Stat Card ──────────────────────────────────────────────────────
-function StatCard({ label, value, icon, loading, gradient, iconBg }) {
+// Option C — Soft Tints (Faizy, 2026-11-30, preview admin-stat-cards-preview):
+// flat teak tints with dark text, no gradients. Light tints in both themes,
+// exactly as picked from the preview.
+function StatCard({ label, value, icon, loading, bg }) {
   return (
     <motion.div whileHover={{ y: -2 }}
-      className={`${gradient} rounded-2xl p-5 shadow-sm transition-shadow hover:shadow-md`}>
-      <div className={`w-10 h-10 ${iconBg} rounded-xl flex items-center justify-center mb-4`}>
+      className={`${bg} border border-[rgba(138,109,59,0.14)] rounded-[20px] p-5 shadow-sm transition-shadow hover:shadow-md`}>
+      <div className="w-[46px] h-[46px] bg-[rgba(255,255,255,0.65)] rounded-[13px] flex items-center justify-center mb-4">
         {icon}
       </div>
-      <p className="text-xs font-semibold text-white/70 uppercase tracking-wide mb-1">{label}</p>
+      <p className="text-[13px] font-bold text-[#877651] uppercase tracking-[0.09em] mb-1">{label}</p>
       {loading
-        ? <div className="h-8 w-24 bg-white/20 dark:bg-ink-card/20 rounded-lg animate-pulse" />
-        : <p className="text-3xl font-black text-white">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+        ? <div className="h-8 w-24 bg-[#8b6f47]/15 rounded-lg animate-pulse" />
+        : <p className="text-[40px] font-extrabold tracking-[-0.02em] leading-[1.05] text-[#2e2413]">{typeof value === 'number' ? value.toLocaleString() : value}</p>
       }
     </motion.div>
   );
@@ -161,10 +164,10 @@ function Overview({ stats, loadingStats, statsError }) {
   };
 
   const STAT_CARDS = [
-    { label: 'Total Users', value: stats?.userCount ?? 0, icon: <FiUsers size={18} className="text-blue-300" />, gradient: 'bg-gradient-to-br from-blue-600 to-blue-700', iconBg: 'bg-blue-500/20' },
-    { label: 'Total Credits', value: stats?.totalCredits ?? 0, icon: <FiZap size={18} className="text-teak-100" />, gradient: 'bg-gradient-to-br from-teak-600 to-teak-700', iconBg: 'bg-teak-500/20' },
-    { label: 'Total Generations', value: stats?.totalGenerations ?? 0, icon: <FiBarChart2 size={18} className="text-violet-200" />, gradient: 'bg-gradient-to-br from-teak-600 to-teak-700', iconBg: 'bg-violet-500/20' },
-    { label: 'RAG Contexts', value: stats?.contextCount ?? 0, icon: <FiDatabase size={18} className="text-emerald-200" />, gradient: 'bg-gradient-to-br from-emerald-600 to-teal-600', iconBg: 'bg-emerald-500/20' },
+    { label: 'Total Users', value: stats?.userCount ?? 0, icon: <FiUsers size={23} className="text-[#7d6338]" />, bg: 'bg-[#f4eddc]' },
+    { label: 'Total Credits', value: stats?.totalCredits ?? 0, icon: <FiZap size={23} className="text-[#7d6338]" />, bg: 'bg-[#f0e7cf]' },
+    { label: 'Total Generations', value: stats?.totalGenerations ?? 0, icon: <FiBarChart2 size={23} className="text-[#7d6338]" />, bg: 'bg-[#ece0c0]' },
+    { label: 'RAG Contexts', value: stats?.contextCount ?? 0, icon: <FiDatabase size={23} className="text-[#7d6338]" />, bg: 'bg-[#e7d8b0]' },
   ];
 
   return (
