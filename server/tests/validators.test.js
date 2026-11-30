@@ -11,6 +11,11 @@ const valid = (overrides = {}) => ({
 });
 
 describe('generateSchema — new types', () => {
+  it('accepts a blog without topic — the prompt already states it', () => {
+    const { error } = generateSchema.validate(valid({ topic: '' }));
+    assert.equal(error, undefined);
+  });
+
   it('accepts a cover letter with all required fields', () => {
     const { error } = generateSchema.validate(valid({
       type: 'cover_letter',
@@ -76,6 +81,12 @@ describe('missingRequiredFields', () => {
       missingRequiredFields('linkedin', { topic: 'x', audience: 'y' }),
       []
     );
+  });
+
+  it('no longer lists topic as missing — it is optional everywhere', () => {
+    assert.deepEqual(missingRequiredFields('blog', { audience: 'Everyone' }), []);
+    assert.deepEqual(missingRequiredFields('linkedin', { audience: 'Founders' }), []);
+    assert.deepEqual(missingRequiredFields('social', { audience: 'All' }), []);
   });
 });
 

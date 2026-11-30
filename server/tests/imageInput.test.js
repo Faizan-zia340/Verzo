@@ -58,7 +58,7 @@ describe('applyImageDefaults', () => {
     const body = { type: 'blog', prompt: '', topic: '', audience: '' };
     const out = applyImageDefaults(body);
     assert.equal(out.prompt, "Write a blog post about what's in this photo.");
-    assert.equal(out.topic, 'The photo');
+    assert.equal(out.topic, ''); // topic is optional now — no longer defaulted
     assert.equal(out.audience, 'General readers');
     const { error, value } = generateSchema.validate(out);
     assert.equal(error, undefined);

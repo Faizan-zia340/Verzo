@@ -328,13 +328,15 @@ const TEMPLATES = [
 // server/utils/validators.js. The server is the authority: it returns 400
 // naming any missing field, and no AI call or credit is used. For email,
 // an apply link OR a contact is enough (one of the two must be filled).
+// Topic is optional everywhere (flagged below): the prompt already states
+// the topic, so the field stays visible but never blocks Generate.
 const REQUIRED_FIELDS = {
   blog: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Why now is a good time to invest in real estate' },
+    { name: 'topic', label: 'Topic', placeholder: 'e.g. Why now is a good time to invest in real estate', optional: true },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. First-time investors' },
   ],
   social: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Launch of our new summer collection' },
+    { name: 'topic', label: 'Topic', placeholder: 'e.g. Launch of our new summer collection', optional: true },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. Entrepreneurs aged 25-40' },
   ],
   email: [
@@ -366,7 +368,7 @@ const REQUIRED_FIELDS = {
     { name: 'skills', label: 'Key skills', placeholder: 'e.g. React, TypeScript, accessibility' },
   ],
   linkedin: [
-    { name: 'topic', label: 'Topic', placeholder: 'e.g. Lessons from launching my first product' },
+    { name: 'topic', label: 'Topic', placeholder: 'e.g. Lessons from launching my first product', optional: true },
     { name: 'audience', label: 'Audience', placeholder: 'e.g. Founders and product managers' },
   ],
 };
@@ -404,6 +406,7 @@ const validateDetails = (form) => {
   const isBlank = (name) => !form[name] || !form[name].trim();
   for (const field of fields) {
     if (field.name === 'applyLink' || field.name === 'contact') continue; // handled as a pair below
+    if (field.optional) continue; // optional detail — never blocks Generate
     if (isBlank(field.name)) {
       errors[field.name] = `${field.label} is required.`;
       missing.push(field.label);
@@ -1406,7 +1409,7 @@ export default function Generator() {
               {fieldsForForm(form).map((field) => (
                 <div key={field.name} className={(field.name === 'topic' || field.name === 'audience') ? 'md:col-span-2' : undefined}>
                   <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
-                    {field.label} <span className="text-red-500">*</span>
+                    {field.label} {field.optional ? <span className="text-gray-400 dark:text-slate-500 font-normal">(optional)</span> : <span className="text-red-500">*</span>}
                   </label>
                   <input
                     name={field.name} value={form[field.name] || ''} onChange={handleChange}

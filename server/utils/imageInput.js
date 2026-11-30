@@ -34,7 +34,6 @@ const IMAGE_TYPE_NAMES = {
 // route: the uploaded photo is the topic, so missing details must not
 // block generation. The strict generateSchema is unchanged.
 const IMAGE_DEFAULT_DETAILS = {
-  topic: 'The photo',
   audience: 'General readers',
   product: 'The product in the photo',
   cta: 'Learn more',

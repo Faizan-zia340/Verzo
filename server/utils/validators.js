@@ -65,13 +65,13 @@ export const tuneSchema = Joi.object({
 
 // Required detail fields per content type. A field with `alt` is satisfied
 // by either key — e.g. an email needs an apply link OR a contact.
+// Topic is optional everywhere: the prompt already states the topic, so it
+// is never required (it stays an accepted detail field when provided).
 export const REQUIRED_FIELDS = {
   blog: [
-    { key: 'topic', label: 'Topic' },
     { key: 'audience', label: 'Audience' },
   ],
   social: [
-    { key: 'topic', label: 'Topic' },
     { key: 'audience', label: 'Audience' },
   ],
   email: [
@@ -102,7 +102,6 @@ export const REQUIRED_FIELDS = {
     { key: 'skills', label: 'Key skills' },
   ],
   linkedin: [
-    { key: 'topic', label: 'Topic' },
     { key: 'audience', label: 'Audience' },
   ],
 };
