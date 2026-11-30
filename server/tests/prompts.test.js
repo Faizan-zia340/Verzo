@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPrompt, LANGUAGE_MAP, LANGUAGE_NAMES, EMAIL_SUBTYPES } from '../utils/prompts.js';
+import { buildPrompt, buildSEOPrompt, LANGUAGE_MAP, LANGUAGE_NAMES, EMAIL_SUBTYPES } from '../utils/prompts.js';
 
 const base = { type: 'blog', prompt: 'drinking more water every day', tone: 'friendly' };
 
@@ -200,5 +200,12 @@ describe('new content types', () => {
   it('no Keywords line when the user leaves keywords blank', () => {
     const prompt = buildPrompt({ ...base, details: { keywords: '', audience: 'First-time investors' } });
     assert.doesNotMatch(prompt, /Keywords:/);
+  });
+});
+
+describe('buildSEOPrompt', () => {
+  it('requires imageKeywords in English even for non-English content', () => {
+    const prompt = buildSEOPrompt('اندازِ بیاں: بات کہنے کا سلیقہ۔ شاعر اور لکھنے والے اکثر ایسے ہی راستے تلاش کرتے ہیں۔');
+    assert.match(prompt, /imageKeywords must be in English/);
   });
 });

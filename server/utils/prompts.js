@@ -471,7 +471,7 @@ ${text}`;
 
 export const buildSEOPrompt = (content) => {
   const snippet = content.slice(0, 800);
-  return `Based on this content, generate SEO metadata AND 3 image search keywords. Return ONLY valid JSON with no markdown, no explanation:
+  return `Based on this content, generate SEO metadata AND 3 image search keywords. The imageKeywords must be in English, even when the content is in another language — they only search an English-only photo library and are never shown to the reader. Return ONLY valid JSON with no markdown, no explanation:
 
 Content snippet: "${snippet}"
 

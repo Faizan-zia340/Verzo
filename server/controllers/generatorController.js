@@ -35,10 +35,14 @@ const normalizeSubtype = (type, subtype) => {
 // SEO keywords drive the Unsplash search; when the SEO step yields none
 // (failed call), fall back to the user's keywords, then the prompt words,
 // so the blog still gets photos instead of silently shipping with none.
-const blogKeywords = (seoData, prompt, details = {}) => {
-  const fromSeo = seoData?.imageKeywords || seoData?.keywords || [];
-  if (fromSeo.length) return fromSeo;
-  const userKeywords = (details.keywords || '').split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
+// Unsplash search is English-only, so any keyword with non-Latin characters
+// (e.g. Urdu/Arabic script) is dropped — it would return unrelated photos.
+const isEnglishKeyword = (k) => /^[a-z0-9][a-z0-9 '\-]*$/i.test(k.trim());
+
+export const blogKeywords = (seoData, prompt, details = {}) => {
+  const fromSeo = (seoData?.imageKeywords || seoData?.keywords || []).filter(isEnglishKeyword);
+  if (fromSeo.length) return fromSeo.slice(0, 4);
+  const userKeywords = (details.keywords || '').split(',').map((k) => k.trim().toLowerCase()).filter(isEnglishKeyword);
   if (userKeywords.length) return [...new Set(userKeywords)].slice(0, 4);
   const stop = new Set(['write', 'short', 'long', 'blog', 'about', 'with', 'your', 'this', 'that', 'and', 'the', 'for', 'how', 'what']);
   const text = `${prompt || ''}`.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
