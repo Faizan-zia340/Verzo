@@ -117,12 +117,13 @@ const SOCIAL_SUBTYPES = [
 // Speech-recognition locale per output language (Web Speech API).
 const SPEECH_LANG = {
   english_us: 'en-US', english_uk: 'en-GB',
-  urdu: 'ur-PK', roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK', punjabi: 'pa-PK', pashto: 'ps-AF', sindhi: 'sd-PK', hindi: 'hi-IN', bengali: 'bn-BD', tamil: 'ta-IN', telugu: 'te-IN', marathi: 'mr-IN', gujarati: 'gu-IN', kannada: 'kn-IN', malayalam: 'ml-IN', nepali: 'ne-NP', sinhala: 'si-LK',
-  vietnamese: 'vi-VN', thai: 'th-TH', malay: 'ms-MY', tagalog: 'fil-PH', indonesian: 'id-ID', khmer: 'km-KH', lao: 'lo-LA', burmese: 'my-MM',
-  chinese_simplified: 'zh-CN', japanese: 'ja-JP', korean: 'ko-KR',
+  urdu: 'ur-PK', roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK', punjabi: 'pa-PK', pashto: 'ps-AF', sindhi: 'sd-PK', hindi: 'hi-IN', bengali: 'bn-BD', tamil: 'ta-IN', telugu: 'te-IN', marathi: 'mr-IN', gujarati: 'gu-IN', kannada: 'kn-IN', malayalam: 'ml-IN', nepali: 'ne-NP', sinhala: 'si-LK', assamese: 'as-IN', odia: 'or-IN',
+  vietnamese: 'vi-VN', thai: 'th-TH', malay: 'ms-MY', tagalog: 'fil-PH', indonesian: 'id-ID', khmer: 'km-KH', lao: 'lo-LA', burmese: 'my-MM', javanese: 'jv-ID', sundanese: 'su-ID', cebuano: 'ceb-PH',
+  chinese_simplified: 'zh-CN', japanese: 'ja-JP', korean: 'ko-KR', cantonese: 'yue-Hant-HK', mongolian: 'mn-MN', tibetan: 'bo-CN', uyghur: 'ug-CN',
+  kazakh: 'kk-KZ', uzbek: 'uz-UZ', kyrgyz: 'ky-KG', tajik: 'tg-TJ', turkmen: 'tk-TM',
   arabic_msa: 'ar-SA', arabic_gulf: 'ar-AE', persian: 'fa-IR', turkish: 'tr-TR', hebrew: 'he-IL', kurdish: 'ku-TR', azerbaijani: 'az-AZ', armenian: 'hy-AM', georgian: 'ka-GE',
-  spanish_spain: 'es-ES', french: 'fr-FR', german: 'de-DE', italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', polish: 'pl-PL', ukrainian: 'uk-UA', czech: 'cs-CZ', slovak: 'sk-SK', hungarian: 'hu-HU', romanian: 'ro-RO', bulgarian: 'bg-BG', greek: 'el-GR', danish: 'da-DK', finnish: 'fi-FI', norwegian: 'nb-NO', swedish: 'sv-SE', croatian: 'hr-HR', serbian: 'sr-RS', slovenian: 'sl-SI', lithuanian: 'lt-LT', latvian: 'lv-LV', estonian: 'et-EE', catalan: 'ca-ES', welsh: 'cy-GB', irish: 'ga-IE', maltese: 'mt-MT',
-  swahili: 'sw-KE', amharic: 'am-ET', yoruba: 'yo-NG', igbo: 'ig-NG', hausa: 'ha-NG', zulu: 'zu-ZA', xhosa: 'xh-ZA', somali: 'so-SO', afrikaans: 'af-ZA',
+  spanish_spain: 'es-ES', french: 'fr-FR', german: 'de-DE', italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', polish: 'pl-PL', ukrainian: 'uk-UA', czech: 'cs-CZ', slovak: 'sk-SK', hungarian: 'hu-HU', romanian: 'ro-RO', bulgarian: 'bg-BG', greek: 'el-GR', danish: 'da-DK', finnish: 'fi-FI', norwegian: 'nb-NO', swedish: 'sv-SE', croatian: 'hr-HR', serbian: 'sr-RS', slovenian: 'sl-SI', lithuanian: 'lt-LT', latvian: 'lv-LV', estonian: 'et-EE', catalan: 'ca-ES', welsh: 'cy-GB', irish: 'ga-IE', maltese: 'mt-MT', bosnian: 'bs-BA', albanian: 'sq-AL', macedonian: 'mk-MK', belarusian: 'be-BY',
+  swahili: 'sw-KE', amharic: 'am-ET', yoruba: 'yo-NG', igbo: 'ig-NG', hausa: 'ha-NG', zulu: 'zu-ZA', xhosa: 'xh-ZA', somali: 'so-SO', afrikaans: 'af-ZA', shona: 'sn-ZW',
   spanish_latam: 'es-MX', portuguese_brazil: 'pt-BR', quechua: 'qu-PE', guarani: 'gn-PY', haitian_creole: 'ht-HT',
   maori: 'mi-NZ', samoan: 'sm-WS', hawaiian: 'haw-US',
 };
