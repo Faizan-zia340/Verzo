@@ -83,6 +83,13 @@ afterParagraph must be between 0 and ${pCount - 1}.`
   }
 };
 
+// Pure: photos whose vision analysis found no readable text. Signboards and
+// posters carry words that mismatch the blog and break its one language, so
+// they are rejected here — a failed analysis (empty extractedText) passes
+// through rather than leaving the blog with no photos at all.
+export const withoutTextPhotos = (images = []) =>
+  images.filter((img) => !img.extractedText || !img.extractedText.trim());
+
 /**
  * Fetch images from Unsplash, download them, and run Gemini Vision analysis.
  * Returns array of enriched image objects with base64 dataUrls and metadata.
@@ -127,7 +134,9 @@ export const fetchAndAnalyzeImages = async (keywords = []) => {
 
       const ok = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
       if (!ok.length) { logger.warn({ attempt }, 'All blog photo downloads failed'); continue; }
-      return ok;
+      const textFree = withoutTextPhotos(ok);
+      if (!textFree.length) { logger.warn({ query }, 'All blog photos contained text — no images used'); return []; }
+      return textFree;
     } catch (err) {
       logger.warn({ err: err.message, attempt }, 'Blog image fetch failed');
     }
