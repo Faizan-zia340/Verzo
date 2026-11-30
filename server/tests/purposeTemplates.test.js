@@ -43,7 +43,7 @@ test('contentTypes: getPurpose returns null for unknown purpose', () => {
   assert.equal(getPurpose('email', 'nope'), null);
   assert.equal(getPurpose('nope', 'cold-outreach'), null);
   assert.equal(getPurpose('email', 'cold-outreach').label, 'Cold outreach');
-  assert.deepEqual(getPurposeFields('email', 'thank-you').map((f) => f.key), ['senderName', 'recipient', 'topic']);
+  assert.deepEqual(getPurposeFields('email', 'thank-you').map((f) => f.key), ['senderName', 'recipient']); // topic is optional now
 });
 
 test('contentTypes: cold-outreach structure falls back to "Hi there" without a name', () => {

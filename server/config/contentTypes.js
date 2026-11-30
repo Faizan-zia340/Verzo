@@ -49,7 +49,7 @@ export const CONTENT_TYPES = {
       },
       complaint: {
         label: 'Complaint',
-        requiredFields: [F('company', 'Company'), F('senderName', 'Sender name'), F('topic', 'Topic'), F('contact', 'Contact')],
+        requiredFields: [F('company', 'Company'), F('senderName', 'Sender name'), F('contact', 'Contact')],
         structure: 'State the problem and when it happened → how it affected you, with facts → what you want fixed → contact details → sign-off.',
         defaultTone: 'formal',
         lengthRange: { min: 100, max: 250 },
@@ -60,7 +60,7 @@ export const CONTENT_TYPES = {
       },
       apology: {
         label: 'Apology',
-        requiredFields: [F('company', 'Company'), F('senderName', 'Sender name'), F('topic', 'Topic')],
+        requiredFields: [F('company', 'Company'), F('senderName', 'Sender name')],
         structure: 'Own the mistake plainly → say what went wrong in one sentence → what you are doing to fix it → how you will make it right → sign-off.',
         defaultTone: 'empathetic',
         lengthRange: { min: 80, max: 200 },
@@ -82,7 +82,7 @@ export const CONTENT_TYPES = {
       },
       newsletter: {
         label: 'Newsletter',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience'), F('senderName', 'Sender name')],
+        requiredFields: [F('audience', 'Audience'), F('senderName', 'Sender name')],
         structure: 'One-line highlight → 2–3 short sections with concrete news → one CTA → sign-off.',
         defaultTone: 'friendly',
         lengthRange: { min: 150, max: 350 },
@@ -93,7 +93,7 @@ export const CONTENT_TYPES = {
       },
       announcement: {
         label: 'Announcement',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience'), F('company', 'Company')],
+        requiredFields: [F('audience', 'Audience'), F('company', 'Company')],
         structure: 'The news in the first sentence → what changes, with dates → what it means for the reader → CTA → sign-off.',
         defaultTone: 'formal',
         lengthRange: { min: 80, max: 250 },
@@ -104,7 +104,7 @@ export const CONTENT_TYPES = {
       },
       'thank-you': {
         label: 'Thank-you',
-        requiredFields: [F('senderName', 'Sender name'), F('recipient', 'Recipient'), F('topic', 'Topic')],
+        requiredFields: [F('senderName', 'Sender name'), F('recipient', 'Recipient')],
         structure: 'Thank the person by name for one specific thing → say what it meant, concretely → one warm closing line → sign-off.',
         defaultTone: 'friendly',
         lengthRange: { min: 50, max: 150 },
@@ -115,7 +115,7 @@ export const CONTENT_TYPES = {
       },
       'meeting-request': {
         label: 'Meeting request',
-        requiredFields: [F('senderName', 'Sender name'), F('recipient', 'Recipient'), F('topic', 'Topic'), F('contact', 'Contact')],
+        requiredFields: [F('senderName', 'Sender name'), F('recipient', 'Recipient'), F('contact', 'Contact')],
         structure: 'Why you want to meet, in one sentence → 2–3 suggested times or a short agenda → ask to confirm → sign-off.',
         defaultTone: 'professional',
         lengthRange: { min: 60, max: 150 },
@@ -132,7 +132,7 @@ export const CONTENT_TYPES = {
     purposes: {
       'how-to': {
         label: 'How-to',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'Hook stating what the reader will achieve → short list of what they need → numbered steps with concrete detail → one common mistake to avoid → short close.',
         defaultTone: 'friendly',
         lengthRange: { min: 200, max: 400 },
@@ -143,7 +143,7 @@ export const CONTENT_TYPES = {
       },
       listicle: {
         label: 'Listicle',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'Hook → numbered list, each item one concrete point with a specific example → short close.',
         defaultTone: 'friendly',
         lengthRange: { min: 200, max: 400 },
@@ -154,7 +154,7 @@ export const CONTENT_TYPES = {
       },
       opinion: {
         label: 'Opinion',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'Clear position in the first paragraph → 2–3 reasons with examples → address one counterpoint honestly → closing line.',
         defaultTone: 'persuasive',
         lengthRange: { min: 200, max: 400 },
@@ -165,7 +165,7 @@ export const CONTENT_TYPES = {
       },
       'case-study': {
         label: 'Case study',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience'), F('company', 'Company')],
+        requiredFields: [F('audience', 'Audience'), F('company', 'Company')],
         structure: 'The situation → the problem → what was done, concretely → results with numbers → the lesson.',
         defaultTone: 'professional',
         lengthRange: { min: 250, max: 500 },
@@ -176,7 +176,7 @@ export const CONTENT_TYPES = {
       },
       'seo-article': {
         label: 'SEO article',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'Answer the question in the first paragraph → headings covering the sub-topics → concrete examples → short summary.',
         defaultTone: 'professional',
         lengthRange: { min: 300, max: 600 },
@@ -193,7 +193,7 @@ export const CONTENT_TYPES = {
     purposes: {
       linkedin: {
         label: 'LinkedIn',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'Hook line → 2–3 short paragraphs with a concrete lesson → question to drive comments.',
         defaultTone: 'professional',
         lengthRange: { min: 80, max: 200 },
@@ -204,7 +204,7 @@ export const CONTENT_TYPES = {
       },
       'x-twitter': {
         label: 'X / Twitter',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'One punchy line, under 280 characters. No hashtag spam — at most one hashtag.',
         defaultTone: 'friendly',
         lengthRange: { min: 15, max: 40 },
@@ -215,7 +215,7 @@ export const CONTENT_TYPES = {
       },
       'instagram-caption': {
         label: 'Instagram caption',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience'), F('product', 'Product')],
+        requiredFields: [F('audience', 'Audience'), F('product', 'Product')],
         structure: 'Hook → 2–3 short lines → up to 3 hashtags.',
         defaultTone: 'friendly',
         lengthRange: { min: 30, max: 80 },
@@ -226,7 +226,7 @@ export const CONTENT_TYPES = {
       },
       facebook: {
         label: 'Facebook',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience')],
+        requiredFields: [F('audience', 'Audience')],
         structure: 'Hook → short story or concrete detail → question or CTA.',
         defaultTone: 'friendly',
         lengthRange: { min: 40, max: 120 },
@@ -237,7 +237,7 @@ export const CONTENT_TYPES = {
       },
       'whatsapp-broadcast': {
         label: 'WhatsApp broadcast',
-        requiredFields: [F('topic', 'Topic'), F('audience', 'Audience'), F('contact', 'Contact')],
+        requiredFields: [F('audience', 'Audience'), F('contact', 'Contact')],
         structure: 'Short greeting → the news or offer in 2–3 lines → how to reply or contact.',
         defaultTone: 'friendly',
         lengthRange: { min: 30, max: 80 },
