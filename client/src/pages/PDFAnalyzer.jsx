@@ -6,6 +6,7 @@ import { apiUrl } from '../services/apiUrl.js';
 import { useCredits } from '../context/CreditContext.js';
 import { jsPDF } from 'jspdf';
 import Seo from '../components/Seo.jsx';
+import OutOfCreditsCard from '../components/OutOfCreditsCard.jsx';
 
 export default function PDFAnalyzer() {
   const { fetchCredits } = useCredits();
@@ -13,6 +14,7 @@ export default function PDFAnalyzer() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [outOfCredits, setOutOfCredits] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState('notes');
   const inputRef = useRef();
@@ -21,7 +23,7 @@ export default function PDFAnalyzer() {
     if (!f) return;
     if (f.type !== 'application/pdf') { toast.error('Only PDF files are supported.'); return; }
     if (f.size > 10 * 1024 * 1024) { toast.error('File too large. Max size is 10MB.'); return; }
-    setFile(f); setResult(null); setError('');
+    setFile(f); setResult(null); setError(''); setOutOfCredits(false);
   };
 
   const handleDrop = (e) => {
@@ -32,7 +34,7 @@ export default function PDFAnalyzer() {
 
   const handleAnalyze = async () => {
     if (!file) return;
-    setLoading(true); setError(''); setResult(null);
+    setLoading(true); setError(''); setOutOfCredits(false); setResult(null);
     const analyzeToast = toast.loading('Analyzing PDF — this may take a moment...');
     // Abort if the analysis stalls — fail visibly, never hang. 120s covers
     // large PDFs; analysis costs 1 credit, so refresh the balance on success.
@@ -56,6 +58,7 @@ export default function PDFAnalyzer() {
     } catch (err) {
       const msg = err?.name === 'AbortError' ? 'Analysis timed out. Please try again.' : err.message;
       setError(msg);
+      setOutOfCredits(err.message === 'Insufficient credits');
       toast.error(msg, { id: analyzeToast });
     } finally {
       clearTimeout(analyzeTimer);
@@ -190,6 +193,7 @@ export default function PDFAnalyzer() {
               {error}
             </div>
           )}
+          {outOfCredits && <OutOfCreditsCard />}
 
           {/* Results */}
           <AnimatePresence>
