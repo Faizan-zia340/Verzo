@@ -136,15 +136,67 @@ describe('resolve is admin-only — isAdmin', () => {
 
 describe('sendFeedbackThanksEmail — no mail config, no send', () => {
   it('returns false without calling the mail API when env is unset', async () => {
-    const savedKey = process.env.RESEND_API_KEY;
+    const savedKey = process.env.BREVO_API_KEY;
     const savedFrom = process.env.EMAIL_FROM;
-    delete process.env.RESEND_API_KEY;
+    delete process.env.BREVO_API_KEY;
     delete process.env.EMAIL_FROM;
     try {
       assert.equal(await sendFeedbackThanksEmail({ to: 'a@b.com', name: 'A', category: 'Bug', page: '/dashboard' }), false);
     } finally {
-      if (savedKey !== undefined) process.env.RESEND_API_KEY = savedKey;
+      if (savedKey !== undefined) process.env.BREVO_API_KEY = savedKey;
       if (savedFrom !== undefined) process.env.EMAIL_FROM = savedFrom;
+    }
+  });
+});
+
+describe('sendVerificationEmail — Brevo request shape', () => {
+  it('posts to the Brevo API with the api-key header and verified sender', async () => {
+    const { sendVerificationEmail } = await import('../utils/sendEmail.js');
+    const savedKey = process.env.BREVO_API_KEY;
+    const savedFrom = process.env.EMAIL_FROM;
+    const savedFetch = global.fetch;
+    let seen = null;
+    global.fetch = async (url, opts) => {
+      seen = { url, opts };
+      return { ok: true };
+    };
+    process.env.BREVO_API_KEY = 'test-brevo-key';
+    process.env.EMAIL_FROM = 'penlix@example.com';
+    try {
+      assert.equal(await sendVerificationEmail({ to: 'u@example.com', verifyUrl: 'https://x.test/verify?t=1' }), true);
+      assert.equal(seen.url, 'https://api.brevo.com/v3/smtp/email');
+      assert.equal(seen.opts.method, 'POST');
+      assert.equal(seen.opts.headers['api-key'], 'test-brevo-key');
+      const body = JSON.parse(seen.opts.body);
+      assert.deepEqual(body.sender, { name: 'Penlix', email: 'penlix@example.com' });
+      assert.deepEqual(body.to, [{ email: 'u@example.com' }]);
+      assert.equal(body.subject, 'Verify your Penlix email');
+      assert.ok(body.htmlContent.includes('https://x.test/verify?t=1'));
+    } finally {
+      global.fetch = savedFetch;
+      if (savedKey !== undefined) process.env.BREVO_API_KEY = savedKey;
+      else delete process.env.BREVO_API_KEY;
+      if (savedFrom !== undefined) process.env.EMAIL_FROM = savedFrom;
+      else delete process.env.EMAIL_FROM;
+    }
+  });
+
+  it('returns false when Brevo rejects the request', async () => {
+    const { sendTwoFactorEmail } = await import('../utils/sendEmail.js');
+    const savedKey = process.env.BREVO_API_KEY;
+    const savedFrom = process.env.EMAIL_FROM;
+    const savedFetch = global.fetch;
+    global.fetch = async () => ({ ok: false, status: 401 });
+    process.env.BREVO_API_KEY = 'bad-key';
+    process.env.EMAIL_FROM = 'penlix@example.com';
+    try {
+      assert.equal(await sendTwoFactorEmail({ to: 'u@example.com', code: '123456' }), false);
+    } finally {
+      global.fetch = savedFetch;
+      if (savedKey !== undefined) process.env.BREVO_API_KEY = savedKey;
+      else delete process.env.BREVO_API_KEY;
+      if (savedFrom !== undefined) process.env.EMAIL_FROM = savedFrom;
+      else delete process.env.EMAIL_FROM;
     }
   });
 });
