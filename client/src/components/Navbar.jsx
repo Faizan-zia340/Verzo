@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.js';
 import { useCredits } from '../context/CreditContext.js';
-import { FiLogOut, FiFileText, FiZap, FiX, FiEdit3 } from 'react-icons/fi';
+import { FiLogOut, FiFileText, FiZap, FiX, FiEdit3, FiShield } from 'react-icons/fi';
 import DrawerIcon from './DrawerIcon.jsx';
 
 export default function Navbar() {
@@ -65,6 +65,11 @@ export default function Navbar() {
                 <Link to="/blog" className={linkClass}>
                   Blog
                 </Link>
+                {user.isAdmin && (
+                  <Link to="/admin" className="whitespace-nowrap text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 text-sm font-medium px-3 py-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition flex items-center gap-1.5">
+                    <FiShield size={13} /> Admin
+                  </Link>
+                )}
                 <Link to="/pricing" title="Buy credits" className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 px-3 py-1.5 rounded-lg mx-1 hover:bg-amber-100 dark:hover:bg-amber-900 transition">
                   <FiZap size={11} className="text-amber-600" />
                   <span className="text-sm font-bold">{credits ?? user.credits}</span>
@@ -139,6 +144,11 @@ export default function Navbar() {
               <Link to="/blog" className="block text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 Blog
               </Link>
+              {user.isAdmin && (
+                <Link to="/admin" className="flex items-center gap-2 text-violet-600 dark:text-violet-400 hover:text-violet-800 dark:hover:text-violet-300 text-sm font-medium px-3 py-2.5 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 transition">
+                  <FiShield size={14} /> Admin
+                </Link>
+              )}
               <Link to="/pricing" title="Buy credits" className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 px-3 py-2 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900 transition">
                 <FiZap size={12} className="text-amber-600" />
                 <span className="text-sm font-bold">{credits ?? user.credits}</span>
