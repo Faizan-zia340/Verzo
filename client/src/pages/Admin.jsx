@@ -131,16 +131,26 @@ function StatCard({ label, value, icon, loading, gradient, iconBg }) {
 }
 
 // ── Overview + Activity Feed ───────────────────────────────────────
+const ACTIVITY_RANGES = [
+  { value: '', label: 'Last 20' },
+  { value: '3', label: 'Last 3 days' },
+  { value: '7', label: 'Last 7 days' },
+  { value: '15', label: 'Last 15 days' },
+  { value: '30', label: 'Last 30 days' },
+];
+
 function Overview({ stats, loadingStats, statsError }) {
   const [activity, setActivity] = useState([]);
   const [loadingActivity, setLoadingActivity] = useState(true);
+  const [range, setRange] = useState('');
 
   useEffect(() => {
-    api.get('/admin/activity')
+    setLoadingActivity(true);
+    api.get(range ? `/admin/activity?days=${range}` : '/admin/activity')
       .then(({ data }) => setActivity(Array.isArray(data) ? data : []))
       .catch(() => setActivity([]))
       .finally(() => setLoadingActivity(false));
-  }, []);
+  }, [range]);
 
   const TYPE_COLORS = {
     blog: 'bg-teak-500/20 text-teak-700 dark:text-teak-300 border border-teak-500/30',
@@ -182,7 +192,16 @@ function Overview({ stats, loadingStats, statsError }) {
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-gray-900 dark:text-white text-sm">Recent Activity</h3>
           </div>
-          <span className="text-xs text-gray-400 dark:text-slate-500 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium">Last 20</span>
+          <select
+            value={range}
+            onChange={(e) => setRange(e.target.value)}
+            aria-label="Filter activity by time range"
+            className="text-xs text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-ink-raised px-2.5 py-1 rounded-full font-medium border-0 outline-none cursor-pointer"
+          >
+            {ACTIVITY_RANGES.map((r) => (
+              <option key={r.value || 'all'} value={r.value}>{r.label}</option>
+            ))}
+          </select>
         </div>
         {loadingActivity ? (
           <div className="p-6 space-y-3">
@@ -199,7 +218,7 @@ function Overview({ stats, loadingStats, statsError }) {
         ) : !activity.length ? (
           <div className="py-16 text-center">
             <FiActivity size={24} className="text-gray-300 dark:text-slate-600 mx-auto mb-2" />
-            <p className="text-sm text-gray-400 dark:text-slate-500">No activity yet.</p>
+            <p className="text-sm text-gray-400 dark:text-slate-500">{range ? `No activity in the last ${range} days.` : 'No activity yet.'}</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-50 dark:divide-slate-800 max-h-96 overflow-y-auto">
