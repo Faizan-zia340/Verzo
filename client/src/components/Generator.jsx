@@ -118,13 +118,15 @@ const SOCIAL_SUBTYPES = [
 const SPEECH_LANG = {
   english_us: 'en-US', english_uk: 'en-GB',
   roman_urdu_karachi: 'ur-PK', roman_urdu_lahore: 'ur-PK', urdu: 'ur-PK',
+  punjabi: 'pa-PK', pashto: 'ps-AF', sindhi: 'sd-PK',
   arabic_msa: 'ar-SA', arabic_gulf: 'ar-AE',
   spanish_latam: 'es-MX', spanish_spain: 'es-ES',
   french: 'fr-FR', german: 'de-DE', portuguese_brazil: 'pt-BR',
-  italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', hindi: 'hi-IN',
+  italian: 'it-IT', dutch: 'nl-NL', russian: 'ru-RU', polish: 'pl-PL', ukrainian: 'uk-UA', hindi: 'hi-IN',
   chinese_simplified: 'zh-CN', japanese: 'ja-JP', korean: 'ko-KR',
   bengali: 'bn-BD', turkish: 'tr-TR', indonesian: 'id-ID',
   persian: 'fa-IR', swahili: 'sw-KE',
+  vietnamese: 'vi-VN', thai: 'th-TH', malay: 'ms-MY', tagalog: 'fil-PH',
 };
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const SITE_URL = 'https://verzo-ecru.vercel.app';
@@ -141,10 +143,13 @@ const LANGUAGES = [
     { value: 'english_us', label: '🇺🇸 English (US)' },
     { value: 'english_uk', label: '🇬🇧 English (UK)' },
   ]},
-  { group: 'Urdu', options: [
+  { group: 'Pakistani', options: [
     { value: 'urdu', label: '🇵🇰 Urdu (اردو)' },
     { value: 'roman_urdu_karachi', label: '🇵🇰 Roman Urdu (Karachi)' },
     { value: 'roman_urdu_lahore', label: '🇵🇰 Roman Urdu (Lahore)' },
+    { value: 'punjabi', label: '🇵🇰 Punjabi (پنجابی)' },
+    { value: 'pashto', label: '🇵🇰 Pashto (پښتو)' },
+    { value: 'sindhi', label: '🇵🇰 Sindhi (سنڌي)' },
   ]},
   { group: 'Arabic', options: [
     { value: 'arabic_msa', label: '🌍 Arabic (Modern Standard)' },
@@ -159,6 +164,8 @@ const LANGUAGES = [
     { value: 'italian', label: '🇮🇹 Italian' },
     { value: 'dutch', label: '🇳🇱 Dutch' },
     { value: 'russian', label: '🇷🇺 Russian' },
+    { value: 'polish', label: '🇵🇱 Polish' },
+    { value: 'ukrainian', label: '🇺🇦 Ukrainian' },
   ]},
   { group: 'Asian', options: [
     { value: 'hindi', label: '🇮🇳 Hindi' },
@@ -169,6 +176,10 @@ const LANGUAGES = [
     { value: 'turkish', label: '🇹🇷 Turkish' },
     { value: 'indonesian', label: '🇮🇩 Indonesian' },
     { value: 'persian', label: '🇮🇷 Persian (Farsi)' },
+    { value: 'vietnamese', label: '🇻🇳 Vietnamese' },
+    { value: 'thai', label: '🇹🇭 Thai (ไทย)' },
+    { value: 'malay', label: '🇲🇾 Malay' },
+    { value: 'tagalog', label: '🇵🇭 Tagalog' },
   ]},
   { group: 'Other', options: [
     { value: 'swahili', label: '🌍 Swahili' },
@@ -1078,7 +1089,7 @@ export default function Generator() {
 
           {/* Row 2: Language (grouped) */}
           <div>
-            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(23 options)</span></label>
+            <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">Language & Dialect <span className="text-gray-400 dark:text-slate-500 font-normal">(33 options)</span></label>
             <select name="language" value={form.language} onChange={handleChange} className={selectClass}>
               {LANGUAGES.map(({ group, options }) => (
                 <optgroup key={group} label={group}>

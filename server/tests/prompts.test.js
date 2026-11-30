@@ -46,6 +46,25 @@ describe('language instructions', () => {
     assert.doesNotMatch(prompt, /Write the ENTIRE response in American English/);
   });
 
+  it('the nine new languages anchor their own language, not English', () => {
+    for (const [value, name, native] of [
+      ['punjabi', 'Punjabi (Shahmukhi script)', /پنجابی/],
+      ['pashto', 'Pashto', /پښتو/],
+      ['sindhi', 'Sindhi', /سنڌي/],
+      ['vietnamese', 'Vietnamese', /tiếng Việt/],
+      ['thai', 'Thai', /ภาษาไทย/],
+      ['malay', 'Malay', /Bahasa Melayu/],
+      ['tagalog', 'Tagalog', /Tagalog/],
+      ['polish', 'Polish', /polsku/],
+      ['ukrainian', 'Ukrainian', /українською/],
+    ]) {
+      const prompt = buildPrompt({ ...base, language: value });
+      assert.ok(prompt.startsWith(`OUTPUT LANGUAGE — CRITICAL: Write the ENTIRE response in ${name}.`), value);
+      assert.match(LANGUAGE_MAP[value], native);
+      assert.doesNotMatch(prompt, /Write the ENTIRE response in American English/);
+    }
+  });
+
   it('unknown language falls back to American English', () => {
     const prompt = buildPrompt({ ...base, language: 'klingon' });
     assert.ok(prompt.startsWith('OUTPUT LANGUAGE — CRITICAL: Write the ENTIRE response in American English.'));

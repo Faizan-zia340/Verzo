@@ -4,12 +4,14 @@ import {
   SCRIPT_GROUPS, scriptOf, resolveFont, fontStack, googleFontsUrl,
 } from './fonts.js';
 
-const ALL_23 = [
-  'english_us', 'english_uk', 'roman_urdu_karachi', 'roman_urdu_lahore',
+const ALL_33 = [
+  'english_us', 'english_uk', 'urdu', 'roman_urdu_karachi', 'roman_urdu_lahore',
+  'punjabi', 'pashto', 'sindhi',
   'arabic_msa', 'arabic_gulf', 'spanish_latam', 'spanish_spain', 'french',
-  'german', 'portuguese_brazil', 'italian', 'dutch', 'russian', 'hindi',
+  'german', 'portuguese_brazil', 'italian', 'dutch', 'russian', 'polish',
+  'ukrainian', 'hindi',
   'chinese_simplified', 'japanese', 'korean', 'bengali', 'turkish',
-  'indonesian', 'persian', 'swahili',
+  'indonesian', 'persian', 'swahili', 'vietnamese', 'thai', 'malay', 'tagalog',
 ];
 
 test('every script group lists exactly 5 unique fonts', () => {
@@ -20,9 +22,14 @@ test('every script group lists exactly 5 unique fonts', () => {
   }
 });
 
-test('all 23 generation languages map to a script group', () => {
-  assert.equal(ALL_23.length, 23);
-  for (const lang of ALL_23) assert.ok(SCRIPT_GROUPS[scriptOf(lang)], `${lang} has no script group`);
+test('all 33 generation languages map to a script group', () => {
+  assert.equal(ALL_33.length, 33);
+  for (const lang of ALL_33) assert.ok(SCRIPT_GROUPS[scriptOf(lang)], `${lang} has no script group`);
+});
+
+test('Thai maps to its own script group with a Noto default', () => {
+  assert.equal(scriptOf('thai'), 'thai');
+  assert.equal(resolveFont('thai'), 'Noto Sans Thai');
 });
 
 test('blog post languages map to a script group', () => {

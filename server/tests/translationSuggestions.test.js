@@ -15,17 +15,20 @@ const valid = {
 };
 
 describe('SUGGESTION_LANGUAGES', () => {
-  it('covers the 24 generation languages (including urdu)', () => {
-    assert.equal(SUGGESTION_LANGUAGES.length, 24);
-    assert.equal(new Set(SUGGESTION_LANGUAGES).size, 24);
+  it('covers the 33 generation languages', () => {
+    assert.equal(SUGGESTION_LANGUAGES.length, 33);
+    assert.equal(new Set(SUGGESTION_LANGUAGES).size, 33);
     for (const key of [
       'english_us', 'english_uk',
       'roman_urdu_karachi', 'roman_urdu_lahore',
+      'punjabi', 'pashto', 'sindhi',
       'arabic_msa', 'arabic_gulf', 'persian',
       'spanish_latam', 'spanish_spain', 'french', 'german',
       'portuguese_brazil', 'italian', 'dutch', 'russian',
+      'polish', 'ukrainian',
       'hindi', 'chinese_simplified', 'japanese', 'korean',
       'bengali', 'turkish', 'indonesian', 'swahili',
+      'vietnamese', 'thai', 'malay', 'tagalog',
       'urdu',
     ]) assert.ok(SUGGESTION_LANGUAGES.includes(key), `missing ${key}`);
   });

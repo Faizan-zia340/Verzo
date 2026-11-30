@@ -1,5 +1,5 @@
-// Languages a translation can be suggested for — the 24 generation
-// languages (including `urdu`). Keep in sync with
+// Languages a translation can be suggested for — the 33 generation
+// languages. Keep in sync with
 // server/utils/suggestionValidation.js SUGGESTION_LANGUAGES and the
 // glossary's `languages` (client/src/content/glossary.json).
 export const SUGGESTION_LANGUAGES = [
@@ -8,6 +8,9 @@ export const SUGGESTION_LANGUAGES = [
   { value: 'urdu', label: 'Urdu' },
   { value: 'roman_urdu_karachi', label: 'Roman Urdu (Karachi)' },
   { value: 'roman_urdu_lahore', label: 'Roman Urdu (Lahore)' },
+  { value: 'punjabi', label: 'Punjabi' },
+  { value: 'pashto', label: 'Pashto' },
+  { value: 'sindhi', label: 'Sindhi' },
   { value: 'arabic_msa', label: 'Arabic (Modern Standard)' },
   { value: 'arabic_gulf', label: 'Arabic (Gulf)' },
   { value: 'spanish_latam', label: 'Spanish (Latin America)' },
@@ -18,6 +21,8 @@ export const SUGGESTION_LANGUAGES = [
   { value: 'italian', label: 'Italian' },
   { value: 'dutch', label: 'Dutch' },
   { value: 'russian', label: 'Russian' },
+  { value: 'polish', label: 'Polish' },
+  { value: 'ukrainian', label: 'Ukrainian' },
   { value: 'hindi', label: 'Hindi' },
   { value: 'chinese_simplified', label: 'Chinese (Simplified)' },
   { value: 'japanese', label: 'Japanese' },
@@ -27,4 +32,8 @@ export const SUGGESTION_LANGUAGES = [
   { value: 'indonesian', label: 'Indonesian' },
   { value: 'persian', label: 'Persian (Farsi)' },
   { value: 'swahili', label: 'Swahili' },
+  { value: 'vietnamese', label: 'Vietnamese' },
+  { value: 'thai', label: 'Thai' },
+  { value: 'malay', label: 'Malay' },
+  { value: 'tagalog', label: 'Tagalog' },
 ];

@@ -61,6 +61,13 @@ export const SCRIPT_GROUPS = {
     defaultFont: 'Noto Sans KR',
     fonts: ['Noto Sans KR', 'Noto Serif KR', 'Gowun Dodum', 'Gowun Batang', 'Black Han Sans'],
   },
+  thai: {
+    label: 'Thai',
+    rtl: false,
+    fallback: 'sans-serif',
+    defaultFont: 'Noto Sans Thai',
+    fonts: ['Noto Sans Thai', 'Noto Serif Thai', 'Kanit', 'Sarabun', 'Prompt'],
+  },
 };
 
 // Generation languages (Generator.jsx) + blog post `language` frontmatter.
@@ -68,12 +75,15 @@ export const LANGUAGE_SCRIPT = {
   english_us: 'latin', english_uk: 'latin',
   roman_urdu_karachi: 'latin', roman_urdu_lahore: 'latin',
   arabic_msa: 'arabic', arabic_gulf: 'arabic', persian: 'arabic',
+  punjabi: 'arabic', pashto: 'arabic', sindhi: 'arabic',
   spanish_latam: 'latin', spanish_spain: 'latin', french: 'latin',
   german: 'latin', portuguese_brazil: 'latin', italian: 'latin',
   dutch: 'latin', turkish: 'latin', indonesian: 'latin', swahili: 'latin',
-  russian: 'cyrillic',
+  vietnamese: 'latin', malay: 'latin', tagalog: 'latin', polish: 'latin',
+  russian: 'cyrillic', ukrainian: 'cyrillic',
   hindi: 'devanagari', bengali: 'bengali',
   chinese_simplified: 'chinese', japanese: 'japanese', korean: 'korean',
+  thai: 'thai',
   english: 'latin', 'roman-urdu': 'latin', urdu: 'arabic',
 };
 

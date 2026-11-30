@@ -6,6 +6,9 @@ const LANGUAGE_MAP = {
   roman_urdu_karachi: '\n\nWrite in Roman Urdu using natural Karachi street-style Pakistani Urdu. Use words like "yaar", "bhai", "masla", "seedha baat", "dhamaal", "tou phir", "bata na", "kya scene hai". Avoid formal/literary Urdu. Make it sound like a real Karachiite talking.',
   roman_urdu_lahore: '\n\nWrite in Roman Urdu using natural Lahori Punjabi-influenced Urdu. Use words like "yaara", "ki gal", "dass", "sohna", "te phir", "wajib aa", "kurra". Make it sound like a real Lahori talking.',
   urdu: '\n\nپورا جواب اردو رسم الخط میں لکھیں۔ سادہ، رواں اور قدرتی اردو استعمال کریں۔',
+  punjabi: '\n\nپورا جواب پنجابی (شاہ مکھی) رسم الخط میں لکھیں۔ سادہ، رواں اور قدرتی پنجابی استعمال کریں۔',
+  pashto: '\n\nټول ځواب په پښتو ژبه ولیکئ۔ ساده، روانه او طبیعي پښتو وکاروئ۔',
+  sindhi: '\n\nپورو جواب سنڌي رسم الخط ۾ لکو۔ سادي، روان ۽ قدرتي سنڌي استعمال ڪريو۔',
   arabic_msa: '\n\nاكتب الرد بالكامل باللغة العربية الفصحى الحديثة. استخدم أسلوباً واضحاً ومهنياً.',
   arabic_gulf: '\n\nاكتب بالعربية الخليجية العامية. استخدم مفردات خليجية مثل "وايد" و"چذي" و"الله يعطيك العافية" والعبارات الإماراتية والكويتية والسعودية الدارجة.',
   spanish_latam: '\n\nEscribe en español latinoamericano neutro, fácil de entender en México, Colombia y toda Latinoamérica.',
@@ -18,6 +21,8 @@ const LANGUAGE_MAP = {
   chinese_simplified: '\n\n请用简体中文写全部内容，使用自然流畅的现代汉语。',
   japanese: '\n\n全ての内容を日本語で書いてください。自然で読みやすい日本語を使用してください。',
   russian: '\n\nНапиши весь ответ на русском языке. Используй естественный, профессиональный стиль.',
+  polish: '\n\nNapisz całą odpowiedź po polsku, naturalnym i profesjonalnym stylem.',
+  ukrainian: '\n\nНапиши всю відповідь українською мовою. Використовуй природний, професійний стиль.',
   italian: '\n\nScrivi tutta la risposta in italiano con uno stile naturale e scorrevole.',
   dutch: '\n\nSchrijf de volledige reactie in het Nederlands met een natuurlijke, professionele stijl.',
   korean: '\n\n전체 내용을 한국어로 작성해 주세요. 자연스럽고 전문적인 한국어를 사용하세요.',
@@ -25,6 +30,10 @@ const LANGUAGE_MAP = {
   indonesian: '\n\nTulis seluruh respons dalam Bahasa Indonesia yang natural dan profesional.',
   persian: '\n\nمتن کامل را به فارسی روان و طبیعی بنویسید.',
   swahili: '\n\nAndika jibu lote kwa Kiswahili sanifu na rahisi kueleweka.',
+  vietnamese: '\n\nViết toàn bộ câu trả lời bằng tiếng Việt với phong cách tự nhiên và trôi chảy.',
+  thai: '\n\nเขียนคำตอบทั้งหมดเป็นภาษาไทย ด้วยสำนวนที่เป็นธรรมชาติและอ่านง่าย',
+  malay: '\n\nTulis seluruh jawapan dalam Bahasa Melayu yang natural dan profesional.',
+  tagalog: '\n\nIsulat ang buong sagot sa Tagalog gamit ang natural at malinaw na pananalita.',
 };
 
 // Short display name per language value — used for the language anchor at
@@ -37,6 +46,9 @@ const LANGUAGE_NAMES = {
   roman_urdu_karachi: 'Roman Urdu (Karachi street style)',
   roman_urdu_lahore: 'Roman Urdu (Lahori style)',
   urdu: 'Urdu (Urdu script)',
+  punjabi: 'Punjabi (Shahmukhi script)',
+  pashto: 'Pashto',
+  sindhi: 'Sindhi',
   arabic_msa: 'Modern Standard Arabic',
   arabic_gulf: 'Gulf Arabic dialect',
   spanish_latam: 'Latin American Spanish',
@@ -49,6 +61,8 @@ const LANGUAGE_NAMES = {
   chinese_simplified: 'Simplified Chinese',
   japanese: 'Japanese',
   russian: 'Russian',
+  polish: 'Polish',
+  ukrainian: 'Ukrainian',
   italian: 'Italian',
   dutch: 'Dutch',
   korean: 'Korean',
@@ -56,6 +70,10 @@ const LANGUAGE_NAMES = {
   indonesian: 'Bahasa Indonesia',
   persian: 'Persian (Farsi)',
   swahili: 'Swahili',
+  vietnamese: 'Vietnamese',
+  thai: 'Thai',
+  malay: 'Malay',
+  tagalog: 'Tagalog',
 };
 
 const FORMAT_MAP = {
