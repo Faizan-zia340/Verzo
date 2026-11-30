@@ -55,10 +55,10 @@ describe('validateImageFile', () => {
 // generateSchema (still enforced on / and /stream) passes.
 describe('applyImageDefaults', () => {
   it('defaults an image-only blog request and the strict schema passes it', () => {
-    const body = { type: 'blog', prompt: '', topic: '', audience: '' };
+    const body = { type: 'blog', prompt: '', keywords: '', audience: '' };
     const out = applyImageDefaults(body);
     assert.equal(out.prompt, "Write a blog post about what's in this photo.");
-    assert.equal(out.topic, ''); // topic is optional now — no longer defaulted
+    assert.equal(out.keywords, ''); // keywords is optional now — no longer defaulted
     assert.equal(out.audience, 'General readers');
     const { error, value } = generateSchema.validate(out);
     assert.equal(error, undefined);
@@ -66,14 +66,14 @@ describe('applyImageDefaults', () => {
   });
 
   it('replaces a prompt shorter than 10 chars', () => {
-    const out = applyImageDefaults({ type: 'blog', prompt: 'chai', topic: 'Tea', audience: 'All' });
+    const out = applyImageDefaults({ type: 'blog', prompt: 'chai', keywords: 'tea', audience: 'All' });
     assert.equal(out.prompt, "Write a blog post about what's in this photo.");
   });
 
   it('keeps a prompt of 10+ chars and provided details', () => {
-    const out = applyImageDefaults({ type: 'blog', prompt: 'Write about chai culture.', topic: 'Chai', audience: 'Tea lovers' });
+    const out = applyImageDefaults({ type: 'blog', prompt: 'Write about chai culture.', keywords: 'chai', audience: 'Tea lovers' });
     assert.equal(out.prompt, 'Write about chai culture.');
-    assert.equal(out.topic, 'Chai');
+    assert.equal(out.keywords, 'chai');
     assert.equal(out.audience, 'Tea lovers');
   });
 
@@ -118,10 +118,10 @@ describe('applyImageDefaults', () => {
   });
 
   it('does not mutate the input object', () => {
-    const body = { type: 'blog', prompt: '', topic: '', audience: '' };
+    const body = { type: 'blog', prompt: '', keywords: '', audience: '' };
     applyImageDefaults(body);
     assert.equal(body.prompt, '');
-    assert.equal(body.topic, '');
+    assert.equal(body.keywords, '');
   });
 
   it('the strict schema still rejects a prompt-less body without defaults', () => {

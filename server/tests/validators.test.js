@@ -5,14 +5,14 @@ import { generateSchema, registerSchema, tuneSchema, missingRequiredFields, ALLO
 const valid = (overrides = {}) => ({
   type: 'blog',
   prompt: 'Write about drinking more water every day, please.',
-  topic: 'Water',
+  keywords: 'water, hydration, health',
   audience: 'Everyone',
   ...overrides,
 });
 
 describe('generateSchema — new types', () => {
-  it('accepts a blog without topic — the prompt already states it', () => {
-    const { error } = generateSchema.validate(valid({ topic: '' }));
+  it('accepts a blog without keywords — the prompt already states the topic', () => {
+    const { error } = generateSchema.validate(valid({ keywords: '' }));
     assert.equal(error, undefined);
   });
 
@@ -41,9 +41,9 @@ describe('generateSchema — new types', () => {
     assert.equal(error, undefined);
   });
 
-  it('accepts linkedin with topic and audience', () => {
+  it('accepts linkedin with keywords and audience', () => {
     const { error } = generateSchema.validate(valid({
-      type: 'linkedin', topic: 'Launching a product', audience: 'Founders',
+      type: 'linkedin', keywords: 'launching a product, bootstrapping', audience: 'Founders',
     }));
     assert.equal(error, undefined);
   });
@@ -78,12 +78,12 @@ describe('missingRequiredFields', () => {
 
   it('returns [] when all required fields are present', () => {
     assert.deepEqual(
-      missingRequiredFields('linkedin', { topic: 'x', audience: 'y' }),
+      missingRequiredFields('linkedin', { keywords: 'x', audience: 'y' }),
       []
     );
   });
 
-  it('no longer lists topic as missing — it is optional everywhere', () => {
+  it('no longer lists keywords as missing — it is optional everywhere', () => {
     assert.deepEqual(missingRequiredFields('blog', { audience: 'Everyone' }), []);
     assert.deepEqual(missingRequiredFields('linkedin', { audience: 'Founders' }), []);
     assert.deepEqual(missingRequiredFields('social', { audience: 'All' }), []);

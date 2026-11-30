@@ -65,8 +65,9 @@ export const tuneSchema = Joi.object({
 
 // Required detail fields per content type. A field with `alt` is satisfied
 // by either key — e.g. an email needs an apply link OR a contact.
-// Topic is optional everywhere: the prompt already states the topic, so it
-// is never required (it stays an accepted detail field when provided).
+// Keywords is optional everywhere: the prompt already states the topic, so
+// keywords only steer the wording and SEO — never required (it stays an
+// accepted detail field when provided).
 export const REQUIRED_FIELDS = {
   blog: [
     { key: 'audience', label: 'Audience' },
@@ -152,7 +153,7 @@ export const generateSchema = Joi.object({
   writingSample: Joi.string().trim().max(1500).allow('').optional(),
   // Per-type required details, enforced by the custom check below.
   // They arrive as empty strings when the user leaves them blank.
-  topic: detailField,
+  keywords: detailField,
   audience: detailField,
   company: detailField,
   role: detailField,

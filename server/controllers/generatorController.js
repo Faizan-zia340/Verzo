@@ -33,13 +33,15 @@ const normalizeSubtype = (type, subtype) => {
 };
 
 // SEO keywords drive the Unsplash search; when the SEO step yields none
-// (failed call), fall back to the topic/prompt words so the blog still gets
-// photos instead of silently shipping with none.
+// (failed call), fall back to the user's keywords, then the prompt words,
+// so the blog still gets photos instead of silently shipping with none.
 const blogKeywords = (seoData, prompt, details = {}) => {
   const fromSeo = seoData?.imageKeywords || seoData?.keywords || [];
   if (fromSeo.length) return fromSeo;
+  const userKeywords = (details.keywords || '').split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
+  if (userKeywords.length) return [...new Set(userKeywords)].slice(0, 4);
   const stop = new Set(['write', 'short', 'long', 'blog', 'about', 'with', 'your', 'this', 'that', 'and', 'the', 'for', 'how', 'what']);
-  const text = `${details.topic || ''} ${prompt || ''}`.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+  const text = `${prompt || ''}`.toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
   return [...new Set(text.split(/\s+/).filter((w) => w.length > 2 && !stop.has(w)))].slice(0, 4);
 };
 

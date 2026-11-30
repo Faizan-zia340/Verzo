@@ -191,4 +191,14 @@ describe('new content types', () => {
     const prompt = buildPrompt({ ...base, type: 'social', subtype: 'captions' });
     assert.match(prompt, /3 short caption options/);
   });
+
+  it('user keywords reach the prompt as a Keywords line', () => {
+    const prompt = buildPrompt({ ...base, details: { keywords: 'real estate investing, first-time buyers', audience: 'First-time investors' } });
+    assert.match(prompt, /- Keywords: real estate investing, first-time buyers/);
+  });
+
+  it('no Keywords line when the user leaves keywords blank', () => {
+    const prompt = buildPrompt({ ...base, details: { keywords: '', audience: 'First-time investors' } });
+    assert.doesNotMatch(prompt, /Keywords:/);
+  });
 });
