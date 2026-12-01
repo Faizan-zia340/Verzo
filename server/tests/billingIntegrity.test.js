@@ -12,8 +12,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCreditStore } from '../utils/credits.js';
-import { claimPaymentIntent, claimCheckoutSession } from '../utils/webhookIdempotency.js';
-import { CREDIT_PACKAGES, FREE_SIGNUP_CREDITS } from '../config/pricing.js';
+import { CREDIT_PACKAGES, FREE_SIGNUP_CREDITS, PKR_PACKS } from '../config/pricing.js';
 
 // ── Minimal in-memory Mongoose stand-in ──────────────────────────────
 // Supports: equality, $gte, $ne in filters; $inc, $set, $setOnInsert;
@@ -133,74 +132,12 @@ describe('credit reserve (atomic, concurrent)', () => {
   });
 });
 
-// ── Webhook idempotency ──────────────────────────────────────────────
-describe('webhook idempotency', () => {
-  const piId = 'pi_test_123';
-
-  it('PaymentIntents: first delivery claims, redelivery does not', async () => {
-    const Payments = makeFakeModel({ uniqueKey: 'stripePaymentIntentId' });
-    await Payments.create({ stripePaymentIntentId: piId, status: 'pending', creditsAdded: 50 });
-    const first = await claimPaymentIntent(Payments, piId);
-    assert.equal(first.claimed, true);
-    assert.equal(first.payment.status, 'succeeded');
-    const second = await claimPaymentIntent(Payments, piId);
-    assert.equal(second.claimed, false);
-    assert.equal(second.payment.status, 'succeeded');
-  });
-
-  it('PaymentIntents: two concurrent deliveries -> exactly one claim', async () => {
-    const Payments = makeFakeModel({ uniqueKey: 'stripePaymentIntentId' });
-    await Payments.create({ stripePaymentIntentId: piId, status: 'pending', creditsAdded: 50 });
-    const [a, b] = await Promise.all([
-      claimPaymentIntent(Payments, piId),
-      claimPaymentIntent(Payments, piId),
-    ]);
-    assert.equal([a, b].filter((r) => r.claimed).length, 1);
-  });
-
-  it('PaymentIntents: already-succeeded row -> not claimed', async () => {
-    const Payments = makeFakeModel({ uniqueKey: 'stripePaymentIntentId' });
-    await Payments.create({ stripePaymentIntentId: piId, status: 'succeeded', creditsAdded: 50 });
-    const res = await claimPaymentIntent(Payments, piId);
-    assert.equal(res.claimed, false);
-  });
-
-  it('PaymentIntents: no row -> claimed false + null (caller creates once)', async () => {
-    const Payments = makeFakeModel({ uniqueKey: 'stripePaymentIntentId' });
-    const res = await claimPaymentIntent(Payments, piId);
-    assert.equal(res.claimed, false);
-    assert.equal(res.payment, null);
-    await Payments.create({ stripePaymentIntentId: piId, status: 'succeeded', creditsAdded: 50 });
-    // A racing duplicate create must fail with 11000 so the caller skips crediting.
-    await assert.rejects(
-      async () => {
-        await Payments.create({ stripePaymentIntentId: piId, status: 'succeeded', creditsAdded: 50 });
-      },
-      (err) => err.code === 11000
-    );
-  });
-
-  it('Checkout: first delivery inserts + claims, redelivery does not', async () => {
-    const Payments = makeFakeModel({ uniqueKey: 'stripePaymentIntentId' });
-    const doc = { user: userId, stripePaymentIntentId: 'cs_test_1', amount: 999, status: 'succeeded', creditsAdded: 120 };
-    const first = await claimCheckoutSession(Payments, 'cs_test_1', doc);
-    assert.equal(first.claimed, true);
-    const second = await claimCheckoutSession(Payments, 'cs_test_1', doc);
-    assert.equal(second.claimed, false);
-    assert.equal([...Payments._docs.values()].filter((d) => d.stripePaymentIntentId === 'cs_test_1').length, 1);
-  });
-
-  it('Checkout: two concurrent deliveries -> exactly one claim, one row', async () => {
-    const Payments = makeFakeModel({ uniqueKey: 'stripePaymentIntentId' });
-    const doc = { user: userId, stripePaymentIntentId: 'cs_test_2', amount: 499, status: 'succeeded', creditsAdded: 50 };
-    const [a, b] = await Promise.all([
-      claimCheckoutSession(Payments, 'cs_test_2', doc),
-      claimCheckoutSession(Payments, 'cs_test_2', doc),
-    ]);
-    assert.equal([a, b].filter((r) => r.claimed).length, 1);
-    assert.equal([...Payments._docs.values()].filter((d) => d.stripePaymentIntentId === 'cs_test_2').length, 1);
-  });
-});
+// ── Webhook / callback idempotency ───────────────────────────────────
+// The claim helpers used to live in utils/webhookIdempotency.js; the grant
+// (claim + credit + tier) now lives in utils/grantPurchase.js, and its
+// guarantees are tested there (grantPurchase.test.js) — including the
+// double-delivery cases below. The fake model above is shared by the
+// credit-reserve tests, so it stays.
 
 // ── Pricing config ───────────────────────────────────────────────────
 describe('pricing single source of truth', () => {
@@ -215,6 +152,17 @@ describe('pricing single source of truth', () => {
         ['starter', 499, 50],
         ['growth', 999, 120],
         ['pro', 1999, 300],
+      ]
+    );
+  });
+
+  it('PKR prices are 0 placeholders until Faizy sets them', () => {
+    assert.deepEqual(
+      Object.values(PKR_PACKS).map((p) => [p.id, p.amountPkr]),
+      [
+        ['starter', 0],
+        ['growth', 0],
+        ['pro', 0],
       ]
     );
   });

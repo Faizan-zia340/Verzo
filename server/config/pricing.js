@@ -20,3 +20,17 @@ export const CREDIT_PACKAGES = {
 export const SUBSCRIPTION_FOR_PACKAGE = { starter: 'basic', growth: 'basic', pro: 'pro' };
 
 export const formatPrice = (amountCents) => `$${(amountCents / 100).toFixed(2)}`;
+
+// PKR prices for the same three packs, charged through JazzCash / Easypaisa
+// (whole rupees; JazzCash converts to paisa, Easypaisa takes rupees).
+// TODO (Faizy): set the real PKR price per pack. They are 0 until then, and
+// local checkout refuses to start while a pack's PKR price is 0 — so nobody
+// can ever pay a placeholder price. Filling them in later is a 3-number
+// change, here and nowhere else.
+export const PKR_PACKS = {
+  starter: { id: 'starter', amountPkr: 0 },
+  growth: { id: 'growth', amountPkr: 0 },
+  pro: { id: 'pro', amountPkr: 0 },
+};
+
+export const formatPkr = (amountPkr) => `Rs ${Number(amountPkr || 0).toLocaleString('en-PK')}`;

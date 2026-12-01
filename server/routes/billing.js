@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import protect from '../middleware/auth.js';
 import stripe from '../config/stripe.js';
-import User from '../models/User.js';
-import Credit from '../models/Credit.js';
 import Payment from '../models/Payment.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import logger from '../utils/logger.js';
-import { CREDIT_PACKAGES, FREE_SIGNUP_CREDITS, SUBSCRIPTION_FOR_PACKAGE } from '../config/pricing.js';
-import { claimCheckoutSession } from '../utils/webhookIdempotency.js';
+import { CREDIT_PACKAGES, FREE_SIGNUP_CREDITS, PKR_PACKS } from '../config/pricing.js';
+import { grantPurchase } from '../utils/grantPurchase.js';
+import { isJazzCashConfigured } from '../utils/jazzcash.js';
+import { isEasypaisaConfigured } from '../utils/easypaisa.js';
 
 const router = Router();
 
@@ -17,6 +17,12 @@ router.post('/checkout', protect, asyncHandler(async (req, res) => {
   const { planId } = req.body;
   const plan = CREDIT_PACKAGES[planId];
   if (!plan) return res.status(400).json({ message: 'Invalid plan' });
+
+  // Stripe keys are optional: without them there is no card checkout to
+  // start. 503, not a generic 500 — the client offers JazzCash/Easypaisa.
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return res.status(503).json({ message: 'Card payments are not available yet. Please try JazzCash or Easypaisa.' });
+  }
 
   const session = await stripe.checkout.sessions.create({
     payment_method_types: ['card'],
@@ -99,38 +105,20 @@ router.post('/webhook', asyncHandler(async (req, res) => {
       return res.status(200).json({ received: true });
     }
 
-    // Idempotency (H3): the upsert inserts the Payment row only once.
-    // A redelivery finds it already there and must not credit again.
-    const { claimed } = await claimCheckoutSession(
-      Payment,
-      session.payment_intent || session.id,
-      {
-        user: userId,
-        stripePaymentIntentId: session.payment_intent || session.id,
-        amount: session.amount_total,
-        status: 'succeeded',
-        creditsAdded: amount,
-      }
-    );
-    if (!claimed) return res.status(200).json({ received: true }); // duplicate delivery
-
-    // A purchase moves the buyer off the `free` tier (see
-    // SUBSCRIPTION_FOR_PACKAGE). Without this the buyer stays `free` and
-    // the daily reset would treat them as a free user. Unknown plan ids
-    // leave the tier untouched — the credits still land.
-    const tier = SUBSCRIPTION_FOR_PACKAGE[planId];
-    const userUpdate = { $inc: { credits: amount } };
-    if (tier) userUpdate.$set = { subscription: tier };
-
-    await Promise.all([
-      User.findByIdAndUpdate(userId, userUpdate),
-      Credit.create({
-        user: userId,
-        amount,
-        type: 'purchase',
-        description: `Stripe checkout — ${amount} credits purchased`,
-      }),
-    ]);
+    // Idempotent grant (see grantPurchase.js): a redelivery finds the row
+    // already 'succeeded' and credits nothing. granted === false means
+    // this session was already processed — still a 200, not an error.
+    const { granted } = await grantPurchase({
+      userId,
+      planId,
+      credits: amount,
+      gateway: 'stripe',
+      gatewayTxnRef: session.payment_intent || session.id,
+      stripePaymentIntentId: session.payment_intent || session.id,
+      amountMinor: session.amount_total,
+      currency: session.currency || 'usd',
+    });
+    if (!granted) return res.status(200).json({ received: true }); // duplicate delivery
   }
 
   res.status(200).json({ received: true });
@@ -138,10 +126,19 @@ router.post('/webhook', asyncHandler(async (req, res) => {
 
 // Public: the Pricing page reads its plans from here so the page can never
 // disagree with the checkout code again. No auth — prices are public.
+// `gateways` tells the client which payment methods are actually configured,
+// so it never offers a gateway the server cannot take. `pkrPackages` carries
+// the PKR prices for the local gateways (0 until Faizy sets them).
 router.get('/packages', asyncHandler(async (req, res) => {
   res.status(200).json({
     freeCredits: FREE_SIGNUP_CREDITS,
     packages: Object.values(CREDIT_PACKAGES),
+    gateways: {
+      stripe: Boolean(process.env.STRIPE_SECRET_KEY),
+      jazzcash: isJazzCashConfigured(),
+      easypaisa: isEasypaisaConfigured(),
+    },
+    pkrPackages: Object.values(PKR_PACKS),
   });
 }));
 

@@ -12,6 +12,15 @@ const OPTIONAL = [
   'CLOUDINARY_API_SECRET',
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
+  // JazzCash (Mobile Wallet) is disabled when these are not set.
+  'JAZZCASH_MERCHANT_ID',
+  'JAZZCASH_PASSWORD',
+  'JAZZCASH_INTEGRITY_SALT',
+  'JAZZCASH_ENV',
+  // Easypaisa (hosted redirect) is disabled when these are not set.
+  'EASYPAISA_STORE_ID',
+  'EASYPAISA_HASH_KEY',
+  'EASYPAISA_ENV',
   'JWT_EXPIRES_IN',
   'PORT',
 ];

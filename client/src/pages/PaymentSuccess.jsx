@@ -6,46 +6,73 @@ import Seo from '../components/Seo.jsx';
 import api from '../services/api.js';
 import { useCredits } from '../context/CreditContext.js';
 
-// Payment Success verifies the checkout session (?session_id=)
-// before claiming anything: success is shown only when the session is
-// paid AND the webhook has already credited the purchase. A paid session
-// whose webhook hasn't landed yet shows "still processing" — never a
-// false "your credits have been added".
+// Payment Success verifies the payment before claiming anything: success
+// is shown only when the payment is confirmed AND the credits have landed.
+// Stripe: ?session_id= is checked against /billing/session/:id. Local
+// gateways: ?gateway=jazzcash|easypaisa&ref= is checked against
+// /billing/:gateway/status/:ref. A paid payment whose credits have not
+// landed yet shows "still processing" — never a false "your credits have
+// been added". Easypaisa OTC vouchers get their own state: the voucher is
+// issued, but the credits arrive only after it is paid at a shop.
 export default function PaymentSuccess() {
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session_id');
+  const gateway = searchParams.get('gateway');
+  const ref = searchParams.get('ref');
+  const isLocal = (gateway === 'jazzcash' || gateway === 'easypaisa') && ref;
   const { fetchCredits } = useCredits();
-  // verifying | granted | processing | failed | no-session
-  const [state, setState] = useState(sessionId ? 'verifying' : 'no-session');
+  // verifying | granted | processing | voucher | failed | no-session
+  const [state, setState] = useState(sessionId || isLocal ? 'verifying' : 'no-session');
   const [credits, setCredits] = useState(null);
   const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
 
-  useEffect(() => {
-    if (!sessionId) return;
-    let cancelled = false;
-    api.get(`/billing/session/${sessionId}`)
-      .then(({ data }) => {
-        if (cancelled) return;
+  const checkStatus = async () => {
+    setChecking(true);
+    try {
+      if (isLocal) {
+        const { data } = await api.get(`/billing/${gateway}/status/${encodeURIComponent(ref)}`);
         setCredits(data.credits);
-        if (data.paymentStatus === 'paid' && data.creditsGranted) {
+        if (data.creditsGranted) {
           setState('granted');
           toast.success('Payment successful — your credits are ready!');
           fetchCredits();
-        } else if (data.paymentStatus === 'paid') {
-          // Paid, but the webhook hasn't credited the purchase yet.
+        } else if (data.voucherIssued) {
+          setState('voucher');
+        } else if (data.status === 'pending') {
           setState('processing');
         } else {
           setState('failed');
           setError('This payment did not complete. No payment was taken.');
         }
-      })
-      .catch((err) => {
-        if (cancelled) return;
+        return;
+      }
+      const { data } = await api.get(`/billing/session/${sessionId}`);
+      setCredits(data.credits);
+      if (data.paymentStatus === 'paid' && data.creditsGranted) {
+        setState('granted');
+        toast.success('Payment successful — your credits are ready!');
+        fetchCredits();
+      } else if (data.paymentStatus === 'paid') {
+        // Paid, but the webhook hasn't credited the purchase yet.
+        setState('processing');
+      } else {
         setState('failed');
-        setError(err.response?.data?.message || 'Could not verify your payment yet. Please check your Dashboard — your credits will appear shortly.');
-      });
-    return () => { cancelled = true; };
-  }, [sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+        setError('This payment did not complete. No payment was taken.');
+      }
+    } catch (err) {
+      setState('failed');
+      setError(err.response?.data?.message || 'Could not verify your payment yet. Please check your Dashboard — your credits will appear shortly.');
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!sessionId && !isLocal) return;
+    checkStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, gateway, ref]);
 
   const copy = {
     verifying: {
@@ -64,6 +91,11 @@ export default function PaymentSuccess() {
       icon: <FiClock size={56} className="text-amber-500 mx-auto mb-4" />,
       title: 'Payment received — credits on the way',
       text: 'Your payment went through and we are still adding your credits. They will appear on your Dashboard shortly — check back in a minute or refresh your credits there.',
+    },
+    voucher: {
+      icon: <FiClock size={56} className="text-amber-500 mx-auto mb-4" />,
+      title: 'Voucher issued — pay at any Easypaisa shop',
+      text: 'Your Easypaisa voucher is ready. Pay it in cash at any Easypaisa shop and your credits will be added right after. Come back here and check again once you have paid.',
     },
     failed: {
       icon: <FiAlertCircle size={56} className="text-red-500 mx-auto mb-4" />,
@@ -85,6 +117,17 @@ export default function PaymentSuccess() {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{copy.title}</h1>
         <p className="text-gray-500 dark:text-slate-400 mb-6">{copy.text}</p>
         <Link to="/dashboard" className="bg-teak-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-teak-700 transition inline-block">Go to Dashboard</Link>
+        {(state === 'processing' || state === 'voucher') && (
+          <div className="mt-3">
+            <button
+              onClick={checkStatus}
+              disabled={checking}
+              className="text-sm text-indigo-600 dark:text-ink-link font-medium hover:underline disabled:opacity-60"
+            >
+              {checking ? 'Checking…' : 'Check again'}
+            </button>
+          </div>
+        )}
         {state === 'failed' && (
           <div className="mt-3">
             <Link to="/pricing" className="text-sm text-indigo-600 dark:text-ink-link font-medium hover:underline">Back to Pricing</Link>

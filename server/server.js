@@ -22,6 +22,7 @@ import creditsRoutes from './routes/credits.js';
 import historyRoutes from './routes/history.js';
 import adminRoutes from './routes/admin.js';
 import billingRoutes from './routes/billing.js';
+import localPaymentsRoutes from './routes/localPayments.js';
 import pdfRoutes from './routes/pdf.js';
 import glossaryRoutes from './routes/glossary.js';
 import feedbackRoutes from './routes/feedback.js';
@@ -71,6 +72,8 @@ app.use(morgan('combined', {
 const stripeWebhookRawBody = express.raw({ type: 'application/json' });
 app.use(['/api/billing/webhook'], stripeWebhookRawBody);
 app.use(express.json());
+// Easypaisa posts its callback as a form, not JSON.
+app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(mongoSanitize({
   onSanitize: ({ req, key }) => {
@@ -110,6 +113,7 @@ app.use('/api/credits', creditsRoutes);
 app.use('/api/history', historyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/billing', billingRoutes);
+app.use('/api/billing', localPaymentsRoutes);
 app.use('/api/pdf', pdfRoutes);
 app.use('/api/glossary', glossaryRoutes);
 app.use('/api/feedback', feedbackRoutes);
